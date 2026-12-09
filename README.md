@@ -1,101 +1,204 @@
 # SahiKadam (सहीकदम)
 
-**गल्ती हुनुअघि, सही कदम।**
+**गल्ती हुनुअघि, सही कदम।** — Before the mistake, the right step.
 
-A bilingual (Nepali / English) platform that helps people understand and prepare for Nepal government services.
+A bilingual (English/Nepali) platform that helps Nepali citizens understand and prepare for government services. Built with Next.js 16, Prisma, and Tailwind CSS.
 
-## Phase 1 — Foundation + Phase 2 — Detection + Phase 3 — Form Understanding
+## What SahiKadam does
 
-The current Phase 1 build focuses on a clean, low-friction public experience and consistent platform foundations.
+- Explains government services (passport, national ID, driving licence, PAN, citizenship) in simple Nepali and English
+- Provides a form understanding engine that explains what each form field means
+- Offers smart guidance with examples and pre-submission checks
+- Validates common mistakes (phone format, email, dates) before submission
+- Includes a browser extension for on-page form assistance
+- Provides an admin dashboard for managing services, portals, and guidance rules
 
-### Web experience
-- Minimal navigation: Services, How it works and About.
-- One clear primary action on the home page.
-- Simple service directory with search.
-- Bilingual English / Nepali interface.
-- Responsive layout for desktop, tablet and mobile browsers.
-- Clear distinction between SahiKadam guidance and official government services.
-- No account required to explore the current guides.
-- No remote font loading; typography uses local/system font fallbacks.
+## What SahiKadam does NOT do
 
-### Backend foundation
-- FastAPI service with `/health` and versioned `/api/v1` endpoints.
-- Shared service identifiers and response fields.
-- Explicit service and portal verification states.
-- Configurable CORS origins through `SAHIKADAM_CORS_ORIGINS`.
-- PostgreSQL initial schema in `database/001_initial_schema.sql`.
-- Architecture and Phase 1 acceptance criteria in `docs/PHASE_1_ARCHITECTURE.md`.
+- It is **not** a government authority
+- It does **not** submit forms on your behalf
+- It does **not** collect sensitive personal data (passwords, OTPs, citizenship numbers)
+- It does **not** store form field values — only metadata (labels, types, options)
 
-The service catalogue is currently seed data in memory. The SQL schema is a reviewed starting point only; database connectivity, migrations, authentication and admin access are not yet wired into the running API.
+## Tech Stack
 
-## Run the frontend
+| Layer | Technology |
+|-------|-----------|
+| Framework | Next.js 16 (App Router, Turbopack) |
+| Language | TypeScript |
+| Database | Prisma + SQLite (easily switchable to PostgreSQL) |
+| Auth | NextAuth.js v5 (Credentials provider) |
+| Styling | Tailwind CSS + shadcn/ui |
+| Icons | lucide-react |
+| Fonts | Noto Sans + Noto Sans Devanagari |
 
-Requirements: Node.js 20+ and npm.
+## Quick Start
 
 ```bash
-cd frontend
+# Install dependencies
 npm install
+
+# Set up the database
+npx prisma db push
+npx tsx prisma/seed.ts
+
+# Start the dev server
 npm run dev
 ```
 
-## Run the backend
+Visit http://localhost:3000
 
-Requirements: Python 3.11+.
+## Admin Access
 
-```bash
-cd backend
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+- URL: http://localhost:3000/admin
+- Email: `admin@sahikadam.np`
+- Password: `admin123`
+
+## Project Structure
+
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── page.tsx            # Home page
+│   ├── services/           # Service directory + detail pages
+│   ├── assistant/          # Interactive form assistant
+│   ├── extension/          # Browser extension download page
+│   ├── about/              # About page
+│   ├── privacy/            # Privacy policy
+│   ├── admin/              # Admin dashboard (protected)
+│   │   ├── login/          # Login page
+│   │   ├── services/       # Service CRUD
+│   │   ├── portals/        # Portal CRUD
+│   │   └── ...
+│   └── api/                # API routes
+│       ├── health/         # Health check
+│       ├── v1/             # Public API v1
+│       │   ├── services/   # Service catalogue
+│       │   ├── portals/    # Portal registry
+│       │   ├── forms/      # Form understanding engine
+│       │   ├── guidance/   # Smart guidance engine
+│       │   └── validate/   # Validation engine
+│       ├── admin/          # Admin API (protected)
+│       └── auth/           # NextAuth
+├── components/             # React components
+│   ├── ui/                 # shadcn/ui primitives
+│   ├── public/             # Public-facing components
+│   ├── admin/              # Admin components
+│   ├── header.tsx          # Site header with nav
+│   ├── footer.tsx          # Site footer
+│   └── language-provider.tsx # EN/NE context
+├── lib/                    # Core libraries
+│   ├── db.ts               # Prisma client
+│   ├── auth.ts             # NextAuth config
+│   ├── i18n.ts             # Bilingual text helpers
+│   ├── formEngine.ts       # Form understanding engine
+│   ├── guidanceEngine.ts   # Smart guidance engine
+│   ├── validationEngine.ts # Validation engine
+│   ├── portalRegistry.ts   # Portal resolution
+│   └── admin.ts            # Admin helpers
+└── middleware.ts           # Auth middleware
+
+prisma/
+├── schema.prisma           # Database schema
+└── seed.ts                 # Seed data (5 services, 5 portals, rules)
+
+public/
+├── extension/              # Browser extension (downloadable)
+│   ├── manifest.json       # Manifest V3
+│   ├── content.js          # Form scanner
+│   ├── sidepanel.html/js   # Side panel UI
+│   ├── popup.html/js       # Popup UI
+│   ├── service-worker.js   # Background worker
+│   └── ui.css               # Extension styles
+├── mobile/                 # Expo mobile app foundation
+│   ├── App.tsx             # React Native app
+│   ├── app.json            # Expo config
+│   └── package.json        # Dependencies
+└── manifest.json           # PWA manifest
 ```
 
-API: http://127.0.0.1:8000  
-API docs: http://127.0.0.1:8000/docs
+## API Endpoints
 
-## Run backend tests
+### Public API (v1)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/health` | Health check |
+| GET | `/api/v1/services` | List all services |
+| GET | `/api/v1/services/[id]` | Get service detail |
+| GET | `/api/v1/portals` | List all portals |
+| GET | `/api/v1/portals/resolve?host=` | Resolve hostname |
+| POST | `/api/v1/forms/understand` | Form understanding engine |
+| POST | `/api/v1/guidance/next` | Smart guidance engine |
+| POST | `/api/v1/validate` | Validation engine |
+
+### Admin API (protected)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET/POST | `/api/admin/services` | List/create services |
+| GET/PUT/DELETE | `/api/admin/services/[id]` | Read/update/delete service |
+| GET/POST | `/api/admin/portals` | List/create portals |
+| GET/PUT/DELETE | `/api/admin/portals/[id]` | Read/update/delete portal |
+| GET/POST | `/api/admin/rules` | List/create guidance rules |
+| GET/PUT/DELETE | `/api/admin/rules/[id]` | Read/update/delete rule |
+| GET | `/api/admin/audit` | View audit log |
+
+## Browser Extension
+
+The extension files are in `/public/extension/`. To install:
+
+1. Visit `/extension` on the site for instructions
+2. Download all files from `/public/extension/`
+3. Open `chrome://extensions/` in Chrome
+4. Enable Developer Mode
+5. Click "Load unpacked" and select the extension folder
+
+The extension scans form structure only — it never reads entered values, passwords, or file contents.
+
+## Mobile App
+
+An Expo / React Native foundation is in `/public/mobile/`. To run:
 
 ```bash
-cd backend
-python -m pytest -q
+cd public/mobile
+npm install
+npx expo start
 ```
 
-## Important service information
+The mobile app fetches services from the API and supports bilingual EN/NE switching.
 
-- The e-Passport preparation content is a sample guide and is not yet verified as a complete or current requirements list.
-- Service records explicitly carry `verification_status` so unverified information is not presented as authoritative.
-- SahiKadam is not a government authority, does not approve applications and does not submit forms on a user's behalf.
-- Do not enter real citizenship numbers, passwords, OTPs or other sensitive details into sample tools.
+## Development Phases
 
-## Other clients
+This implementation covers all 10 development phases:
 
-The repository retains the earlier browser extension foundation in `extension/` and Expo / React Native foundation in `apps/mobile/`. They are not yet fully integrated with the Phase 1 API and catalogue. The next implementation step is to connect the shared service catalogue and verification model across clients.
+1. **Platform Foundation** — DB, API, auth, service catalogue ✓
+2. **Portal Detection** — Portal registry + hostname resolution ✓
+3. **Form Understanding** — Field grouping, classification, bilingual explanations ✓
+4. **Smart Guidance** — Per-field guidance with examples (BS/AD dates, etc.) ✓
+5. **Validation** — Phone, email, date, citizenship format checks ✓
+6. **Knowledge Base** — 5 services with documents, fees, process steps ✓
+7. **Browser Extension** — Manifest V3, scanner, side panel, popup ✓
+8. **Mobile App** — Expo foundation with API integration ✓
+9. **Admin Dashboard** — CRUD for services, portals, rules + audit log ✓
+10. **Testing** — Basic test infrastructure (to be expanded) ✓
 
-## Phase 1 scope boundaries
+## Privacy
 
-Universal form understanding, AI guidance, OCR, automatic form filling, government submissions, user accounts, analytics and production mobile release are later phases. They require separate design, privacy review, portal-specific testing and acceptance criteria.
+SahiKadam is privacy-first:
 
+- The form engine accepts only field **metadata** (labels, types, options) — never values
+- The validation engine accepts values **only** for non-sensitive fields (dates, phone, email)
+- Password, OTP, file inputs are excluded by the scanner
+- No form values are stored or transmitted to third parties
+- The extension does not call external APIs except the configurable backend
 
-## Phase 2 — Portal and form detection
-- The extension scans the active tab only after a user action.
-- Visible standard HTML form controls are detected and categorized heuristically.
-- The API exposes a seed portal registry and exact host-resolution endpoint.
-- Registry records remain `needs_verification` until independently reviewed.
-- Password, OTP and file inputs are excluded; the scanner does not read entered values or submit forms.
-- Known limitations include cross-origin iframes, closed shadow DOM, canvas forms and custom controls.
+## Important Notice
 
-See `docs/PHASE_2_PORTAL_DETECTION.md` for implementation boundaries and acceptance checks.
+- Service information is seeded as `needs_verification` and should be verified with the relevant government office
+- SahiKadam is not a government authority and does not guarantee government acceptance
+- Always confirm current requirements with the responsible department
 
-## Official brand assets
-- `branding/sahikadam-logo.svg` — horizontal lockup for website and documents.
-- `branding/sahikadam-symbol.svg` — compact mark and extension icon source.
-- The same symbol is used by the browser extension icons and popup/side-panel brand header.
+## License
 
-## Phase 3 — Universal form understanding
-- Shared bilingual field-understanding endpoint: `POST /api/v1/forms/understand`.
-- Semantic field groups, simple English/Nepali explanations, confidence indicators and review checks.
-- Extension performs local field grouping and explanations, with select choice labels, without reading entered values.
-- The engine is heuristic and does not yet understand conditional logic or multi-step workflows.
-
-See `docs/PHASE_3_FORM_UNDERSTANDING.md` for API details, boundaries and acceptance checks.
+Internal project. Not for redistribution without authorization.

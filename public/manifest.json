@@ -1,0 +1,13 @@
+{
+  "name": "SahiKadam — सहीकदम",
+  "short_name": "SahiKadam",
+  "description": "Bilingual government services preparation assistant for Nepal",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16765b",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

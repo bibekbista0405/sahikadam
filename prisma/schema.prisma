@@ -1,0 +1,115 @@
+// SahiKadam (सहीकदम) — bilingual government services preparation assistant for Nepal
+// Prisma schema for SQLite. See /prisma/seed.ts for seed data.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ServiceCategory {
+  id           Int      @id @default(autoincrement())
+  slug         String   @unique
+  nameEn       String
+  nameNe       String
+  displayOrder Int      @default(0)
+  services     Service[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Service {
+  id               String   @id // slug like "passport", "national-id"
+  categoryId       Int
+  category         ServiceCategory @relation(fields: [categoryId], references: [id])
+  titleEn          String
+  titleNe          String
+  descriptionEn    String
+  descriptionNe    String
+  status           String   @default("published") // pilot, planned, published, archived
+  departmentEn     String
+  departmentNe     String
+  officialUrl      String
+  verificationStatus String @default("needs_verification") // verified, needs_verification, rejected
+  // Knowledge base fields (Phase 6)
+  requiredDocsEn   String   // JSON array of {name, description}
+  requiredDocsNe   String   // JSON array
+  eligibilityEn    String
+  eligibilityNe    String
+  feesEn           String
+  feesNe           String
+  processStepsEn   String   // JSON array of step strings
+  processStepsNe   String   // JSON array
+  processingTimeEn String
+  processingTimeNe String
+  lastVerifiedAt   DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  portals          GovernmentPortal[]
+}
+
+model GovernmentPortal {
+  id               Int      @id @default(autoincrement())
+  serviceId        String?
+  service          Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  hostname         String   @unique
+  officialUrl      String
+  ownershipSource  String?
+  verificationStatus String @default("needs_verification")
+  verifiedBy       String?
+  verifiedAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model FormFieldRule {
+  id          Int      @id @default(autoincrement())
+  groupKey    String   // identity, contact, date, document, name, location, service, other
+  labelPatterns String // pipe-separated regex: "citizenship|national id|identity|नागरिकता"
+  titleEn     String
+  titleNe     String
+  explanationEn String
+  explanationNe String
+  exampleEn   String?
+  exampleNe   String?
+  checksEn    String   // JSON array
+  checksNe    String   // JSON array
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ValidationRule {
+  id          Int      @id @default(autoincrement())
+  fieldKey    String   @unique // "phone", "email", "date_bs", "date_ad", "citizenship", "national_id"
+  pattern     String   // regex pattern
+  descriptionEn String
+  descriptionNe String
+  errorEn     String
+  errorNe     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  passwordHash String
+  name        String
+  role        String   @default("admin") // admin, editor
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  action      String   // "create_service", "update_portal", etc.
+  entity      String
+  entityId    String?
+  details     String?
+  createdAt   DateTime @default(now())
+}
