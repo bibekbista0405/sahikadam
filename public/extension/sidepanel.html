@@ -9,45 +9,145 @@
 </head>
 <body class="panel-body">
 <div class="app">
+
+  <!-- Top bar -->
   <header class="topbar">
-    <div class="brand-row"><div class="brand-mark">स</div><div><strong>SahiKadam</strong><small>सहीकदम</small></div></div>
-    <button class="language-btn" id="langBtn">नेपाली</button>
+    <div class="brand-mark">स</div>
+    <div class="brand-text">
+      <strong>SahiKadam</strong>
+      <small>सहीकदम</small>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-icon" id="langBtn" title="Switch language" aria-label="Switch language">
+      <span id="langIcon">ने</span>
+    </button>
   </header>
-  <section class="welcome-card">
-    <div class="kicker"><i></i><span data-t="kicker">LET'S DO THIS TOGETHER</span></div>
-    <h1 data-t="title">No need to worry.<br><em>We'll take it step by step.</em></h1>
-    <p data-t="sub">We'll look at the form with you and explain what each part means.</p>
-    <div class="trust-line"><span>✓</span><span data-t="trust">We never submit a form for you.</span></div>
+
+  <!-- Welcome -->
+  <section class="welcome">
+    <div class="welcome-kicker">
+      <span class="dot live"></span>
+      <span data-t="kicker">LET'S DO THIS TOGETHER</span>
+    </div>
+    <h1 class="welcome-title" data-t="title">No need to worry.<br><em>We'll go step by step.</em></h1>
+    <p class="welcome-sub" data-t="sub">We'll look at the form with you and explain what each part means — in plain words.</p>
+    <div class="trust-row">
+      <span class="check">✓</span>
+      <span data-t="trust">We never submit a form for you.</span>
+    </div>
   </section>
-  <nav class="step-progress" aria-label="Form help steps">
-    <div class="step-number active" data-step="1"><span>1</span><small data-t="navCheck">CHECK</small></div>
-    <div class="step-number" data-step="2"><span>2</span><small data-t="navGuide">UNDERSTAND</small></div>
-    <div class="step-number" data-step="3"><span>3</span><small data-t="navReady">READY</small></div>
-    <div class="progress-track"><i id="stepBar"></i></div>
+
+  <!-- Step progress -->
+  <nav class="steps" aria-label="Progress">
+    <div class="step active" data-step="1">
+      <span class="step-num">1</span>
+      <span class="step-label" data-t="navCheck">CHECK</span>
+    </div>
+    <div class="step" data-step="2">
+      <span class="step-num">2</span>
+      <span class="step-label" data-t="navGuide">UNDERSTAND</span>
+    </div>
+    <div class="step" data-step="3">
+      <span class="step-num">3</span>
+      <span class="step-label" data-t="navReady">READY</span>
+    </div>
+    <div class="step-line"><i id="stepBar"></i></div>
   </nav>
+
+  <!-- Screens -->
   <main>
+
+    <!-- Step 1: Scan -->
     <section class="screen active" id="screen-scan">
-      <div class="screen-heading"><span class="screen-icon">⌕</span><div><h2 data-t="scanTitle">What is on this page?</h2><p data-t="scanDesc">Tap the button. We'll only look at the form layout — not what you have typed.</p></div></div>
-      <button class="primary-btn full" id="analyze"><span data-t="analyze">Check this page</span><span>→</span></button>
-      <div id="scanOutput" class="scan-output"><div class="empty-illustration"><span>✦</span><b data-t="ready">Ready when you are</b><small data-t="readySub">We'll explain the page in simple words.</small></div></div>
-      <div class="notice"><b>i</b><p data-t="privacy">Your personal answers are not read, saved or sent. We only check field labels and types.</p></div>
-      <button class="primary-btn full" id="continue" disabled><span data-t="next">Continue</span><span>→</span></button>
+      <div class="screen-head">
+        <div class="screen-ic">⌕</div>
+        <div>
+          <h2 data-t="scanTitle">What is on this page?</h2>
+          <p data-t="scanDesc">Tap below. We only check field labels and types — never what you have typed.</p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block btn-lg" id="analyze">
+        <span data-t="analyze">Check this page</span>
+        <span class="arrow">→</span>
+      </button>
+
+      <div id="scanOutput" style="margin-top:14px">
+        <div class="empty">
+          <div class="empty-icon">✦</div>
+          <div class="empty-title" data-t="ready">Ready when you are</div>
+          <div class="empty-sub" data-t="readySub">We'll explain the page in simple words.</div>
+        </div>
+      </div>
+
+      <div class="notice">
+        <span class="notice-ic">i</span>
+        <span data-t="privacy">Your personal answers are not read, saved or sent. We only check field labels and types.</span>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="continue" disabled>
+        <span data-t="next">Continue</span>
+        <span class="arrow">→</span>
+      </button>
     </section>
+
+    <!-- Step 2: Guide -->
     <section class="screen" id="screen-guide">
-      <div class="screen-heading"><span class="screen-icon">☷</span><div><h2 data-t="guideTitle">Your form, explained</h2><p data-t="guideDesc">Here are the parts we found. We'll explain them one at a time.</p></div></div>
-      <div id="summaryCard" class="summary-card"></div>
+      <div class="screen-head">
+        <div class="screen-ic">☷</div>
+        <div>
+          <h2 data-t="guideTitle">Your form, explained</h2>
+          <p data-t="guideDesc">Here are the parts we found. We'll explain them one at a time.</p>
+        </div>
+      </div>
+
+      <div id="summaryCard"></div>
       <div class="field-guide" id="fieldGuide"></div>
-      <button class="primary-btn full" id="toChecklist"><span data-t="checklistBtn">Show my simple checklist</span><span>→</span></button>
+
+      <button class="btn btn-primary btn-block btn-lg" id="toChecklist">
+        <span data-t="checklistBtn">Show my simple checklist</span>
+        <span class="arrow">→</span>
+      </button>
     </section>
+
+    <!-- Step 3: Ready -->
     <section class="screen" id="screen-checklist">
-      <div class="screen-heading"><span class="screen-icon">✓</span><div><h2 data-t="readyTitle">Before you continue</h2><p data-t="readyDesc">A few helpful things to remember before submitting on the official website.</p></div></div>
+      <div class="screen-head">
+        <div class="screen-ic">✓</div>
+        <div>
+          <h2 data-t="readyTitle">Before you continue</h2>
+          <p data-t="readyDesc">A few helpful things to remember before submitting on the official website.</p>
+        </div>
+      </div>
+
       <div class="ready-list" id="readyList"></div>
-      <div class="notice warning"><b>!</b><p data-t="warning">This is general help, not official approval. Follow the instructions shown by the government office.</p></div>
-      <a class="official-link" id="officialLink" target="_blank" rel="noreferrer"><span data-t="openSite">Return to the government website</span><span>↗</span></a>
-      <button class="secondary-btn full" id="startOver"><span data-t="startOver">Start again</span><span>↻</span></button>
+
+      <div class="notice warning">
+        <span class="notice-ic">!</span>
+        <span data-t="warning">This is general help, not official approval. Follow the instructions shown by the government office.</span>
+      </div>
+
+      <a class="official-link" id="officialLink" target="_blank" rel="noreferrer">
+        <span data-t="openSite">Return to the government website</span>
+        <span>↗</span>
+      </a>
+
+      <button class="btn btn-ghost btn-block" id="startOver">
+        <span data-t="startOver">Start again</span>
+        <span>↻</span>
+      </button>
     </section>
+
   </main>
-  <footer><span class="footer-seal">✓</span><span data-t="footer">Made to make government services easier for everyone.</span><button id="clearData" data-t="clear">Clear</button></footer>
+
+  <!-- Footer -->
+  <footer class="foot">
+    <span class="foot-mark">✓</span>
+    <span data-t="footer">Made to make government services easier for everyone.</span>
+    <div class="spacer"></div>
+    <button class="btn-link" id="clearData" data-t="clear">Clear</button>
+  </footer>
+
 </div>
 <script src="sidepanel.js"></script>
 </body>
