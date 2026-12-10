@@ -57,7 +57,8 @@ server.log
 db/*.db
 db/*.db-journal
 tool-results/
-public/mobile-android/local.properties
-public/mobile-android/.gradle/
-public/mobile-android/build/
-public/mobile-android/app/build/
+apps/android/local.properties
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+next-env.d.ts

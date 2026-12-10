@@ -2,11 +2,14 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ExternalLink, Info } from 'lucide-react'
+import { Check, ExternalLink, Info, Printer } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
 import { VerificationBadge } from '@/components/verification-badge'
 import { Stamp } from '@/components/kit/stamp'
 import { DetailsCheck } from '@/components/journey/details-check'
+import { PrintChecklist } from '@/components/journey/print-checklist'
+import { CategoryIcon } from '@/components/kit/category-icon'
+import { digits } from '@/lib/i18n'
 import { C } from '@/lib/copy'
 import { useJourney } from '@/lib/journey'
 import type { PublicServiceDetail } from '@/lib/services'
@@ -55,7 +58,9 @@ export function ServiceJourney({ service: s }: { service: PublicServiceDetail })
   const t = (a: string, b: string) => (en ? a : b || a)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <>
+    <PrintChecklist service={s} />
+    <div className="mx-auto max-w-6xl px-4 py-8 print:hidden">
       <nav aria-label="Breadcrumb" className="text-[0.92rem] text-slate">
         <Link href="/services" className="underline-offset-4 hover:underline">{pick(C.navServices)}</Link>
         <span aria-hidden="true"> / </span>
@@ -66,6 +71,7 @@ export function ServiceJourney({ service: s }: { service: PublicServiceDetail })
         <span className="sk-file-tab">{t(s.category.nameEn, s.category.nameNe)}</span>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 max-w-3xl">
+            <CategoryIcon slug={s.category.slug} className="mb-3 h-12 w-12" />
             <h1 className="text-[1.9rem] font-extrabold leading-tight text-ink sm:text-[2.4rem]">{t(s.titleEn, s.titleNe)}</h1>
             <p lang={en ? 'ne' : 'en'} className="mt-1 text-[1.05rem] text-slate">{en ? s.titleNe : s.titleEn}</p>
             <p className="mt-4 text-[1.02rem] text-text">{t(s.descriptionEn, s.descriptionNe)}</p>
@@ -102,12 +108,12 @@ export function ServiceJourney({ service: s }: { service: PublicServiceDetail })
                       step === i ? 'border-white' : done ? 'border-leaf bg-leaf text-white' : 'border-ink text-ink',
                     )}
                   >
-                    {done ? <Check className="h-4 w-4" aria-hidden="true" /> : i + 1}
+                    {done ? <Check className="h-4 w-4" aria-hidden="true" /> : digits(i + 1, lang)}
                   </span>
                   <span className="whitespace-nowrap">{pick(label)}</span>
                   {i === 1 && docKeys.length > 0 && (
                     <span className={cn('ml-auto text-[0.82rem]', step === i ? 'text-white/80' : 'text-slate')}>
-                      {ready}/{docKeys.length}
+                      {digits(ready, lang)}/{digits(docKeys.length, lang)}
                     </span>
                   )}
                 </button>
@@ -118,7 +124,7 @@ export function ServiceJourney({ service: s }: { service: PublicServiceDetail })
 
         <div ref={panelRef} tabIndex={-1} className="min-w-0 scroll-mt-24 focus:outline-none">
           <h2 className="text-[1.5rem] font-bold text-ink">
-            {step + 1}. {pick(STEPS[step])}
+            {digits(step + 1, lang)}. {pick(STEPS[step])}
           </h2>
 
           {step === 0 && (
@@ -155,7 +161,7 @@ export function ServiceJourney({ service: s }: { service: PublicServiceDetail })
               ) : (
                 <>
                   <p className="text-[1.02rem] font-semibold text-text" aria-live="polite">
-                    {allReady ? pick(C.allDocsReady) : `${ready} ${pick(C.docsOf)} ${docKeys.length} ${pick(C.docsReady)}`}
+                    {allReady ? pick(C.allDocsReady) : en ? `${ready} ${pick(C.docsOf)} ${docKeys.length} ${pick(C.docsReady)}` : `${digits(docKeys.length, lang)} ${pick(C.docsOf)} ${digits(ready, lang)} ${pick(C.docsReady)}`}
                   </p>
                   <ul className="mt-4 space-y-2">
                     {docs.map((d, i) => {
@@ -192,6 +198,10 @@ export function ServiceJourney({ service: s }: { service: PublicServiceDetail })
                   </ul>
                   <div className="mt-4 flex flex-wrap items-center gap-4 text-[0.9rem] text-slate">
                     <span>{pick(C.savedLocally)}</span>
+                    <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-ink px-4 font-bold text-ink hover:bg-wash">
+                      <Printer className="h-4 w-4" aria-hidden="true" />
+                      {pick(C.print)}
+                    </button>
                     {ready > 0 && (
                       <button type="button" onClick={clearDocs} className="font-semibold text-link underline underline-offset-4">
                         {pick(C.resetList)}
@@ -225,7 +235,7 @@ export function ServiceJourney({ service: s }: { service: PublicServiceDetail })
                   <ol className="mt-3 space-y-3">
                     {steps.map((line, i) => (
                       <li key={i} className="flex gap-3">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-wash text-[0.85rem] font-bold text-ink">{i + 1}</span>
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-wash text-[0.85rem] font-bold text-ink">{digits(i + 1, lang)}</span>
                         <span className="pt-0.5 text-text">{line}</span>
                       </li>
                     ))}
@@ -283,6 +293,7 @@ export function ServiceJourney({ service: s }: { service: PublicServiceDetail })
         </div>
       </div>
     </div>
+    </>
   )
 }
 

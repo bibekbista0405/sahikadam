@@ -2,15 +2,13 @@
 
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import type { Lang } from '@/lib/i18n'
-import { UI, pick, type Bilingual } from '@/lib/i18n'
+import { pick, type Bilingual } from '@/lib/i18n'
 
 interface LanguageContextValue {
   lang: Lang
   setLang: (lang: Lang) => void
   toggle: () => void
-  t: (key: keyof typeof UI) => string
   pick: <T extends Bilingual>(b: T) => string
-  pickField: (obj: Record<string, unknown>, base: string) => string
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null)
@@ -22,9 +20,10 @@ function readLang(): Lang {
   if (current) return current
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
-    current = stored === 'ne' ? 'ne' : 'en'
+    // Nepali is the default; English is one tap away.
+    current = stored === 'en' ? 'en' : 'ne'
   } catch {
-    current = 'en'
+    current = 'ne'
   }
   return current
 }
@@ -45,7 +44,7 @@ function subscribe(l: () => void) {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const lang = useSyncExternalStore(subscribe, readLang, () => 'en' as Lang)
+  const lang = useSyncExternalStore(subscribe, readLang, () => 'ne' as Lang)
 
   useEffect(() => {
     document.documentElement.lang = lang
@@ -56,12 +55,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       lang,
       setLang: writeLang,
       toggle: () => writeLang(lang === 'en' ? 'ne' : 'en'),
-      t: (key) => pick(UI[key], lang),
       pick: (b) => pick(b, lang),
-      pickField: (obj, base) => {
-        const key = base + (lang === 'en' ? 'En' : 'Ne')
-        return (obj[key] as string) || (obj[base + 'En'] as string) || ''
-      },
     }),
     [lang],
   )
@@ -73,8 +67,4 @@ export function useLanguage(): LanguageContextValue {
   const ctx = useContext(LanguageContext)
   if (!ctx) throw new Error('useLanguage must be used within LanguageProvider')
   return ctx
-}
-
-export function useLang() {
-  return useLanguage()
 }

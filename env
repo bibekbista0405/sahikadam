@@ -1,0 +1,12 @@
+# SQLite file, relative to prisma/schema.prisma
+DATABASE_URL="file:../db/sahikadam.db"
+
+# Required in production: at least 32 random characters.
+#   openssl rand -base64 48
+NEXTAUTH_SECRET=""
+NEXTAUTH_URL="http://localhost:3000"
+
+# First admin account, created by `npm run db:seed` only if it does not exist.
+# Leave ADMIN_PASSWORD empty in development to get a generated one printed once.
+ADMIN_EMAIL="admin@sahikadam.local"
+ADMIN_PASSWORD=""

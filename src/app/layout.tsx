@@ -3,7 +3,6 @@ import { Mukta } from 'next/font/google'
 import './globals.css'
 import { Toaster } from '@/components/ui/toaster'
 import { LanguageProvider } from '@/components/language-provider'
-import { Providers } from '@/components/providers'
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { BottomNav } from '@/components/bottom-nav'
@@ -50,15 +49,23 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ne" suppressHydrationWarning>
+      <head>
+        {/* Applies the saved reading size before first paint so the page does not jump. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('sahikadam-text');if(t==='lg'||t==='xl')document.documentElement.setAttribute('data-text',t);var l=localStorage.getItem('sahikadam-lang');if(l==='en')document.documentElement.lang='en'}catch(e){}",
+          }}
+        />
+      </head>
       <body className={`${mukta.variable} font-sans antialiased`}>
-        <Providers>
           <LanguageProvider>
             <a
               href="#main"
               className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2"
             >
-              Skip to content
+              मुख्य भागमा जानुहोस् · Skip to content
             </a>
             <div className="flex min-h-screen flex-col">
               <Header />
@@ -70,7 +77,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <BottomNav />
             <Toaster />
           </LanguageProvider>
-        </Providers>
       </body>
     </html>
   )

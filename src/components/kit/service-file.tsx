@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useLanguage } from '@/components/language-provider'
 import { Stamp } from '@/components/kit/stamp'
+import { CategoryIcon } from '@/components/kit/category-icon'
 import { C } from '@/lib/copy'
 import type { Journey } from '@/lib/journey'
 import { readyCount } from '@/lib/journey'
@@ -13,6 +14,7 @@ export interface ServiceFileData {
   titleNe: string
   categoryEn: string
   categoryNe: string
+  categorySlug?: string
   departmentEn: string
   departmentNe: string
 }
@@ -30,8 +32,9 @@ export function ServiceFile({ s, journey }: { s: ServiceFileData; journey?: Jour
     <Link href={`/services/${s.id}`} className="group block focus-visible:outline-none">
       <article className="sk-file h-full p-4 transition-colors group-hover:border-ink group-focus-visible:outline group-focus-visible:outline-3 group-focus-visible:outline-link">
         <span className="sk-file-tab">{lang === 'en' ? s.categoryEn : s.categoryNe}</span>
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+        <div className="flex items-start gap-3">
+          <CategoryIcon slug={s.categorySlug ?? ''} />
+          <div className="min-w-0 flex-1">
             <h3 className="text-[1.15rem] font-bold leading-snug text-ink">{title}</h3>
             <p lang={lang === 'en' ? 'ne' : 'en'} className="mt-0.5 text-[0.9rem] text-slate">{other}</p>
           </div>

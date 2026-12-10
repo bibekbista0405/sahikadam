@@ -2,7 +2,14 @@
 
 Helps people in Nepal prepare for government services before they apply: what to bring, what each form field means, and a check of their details. It never submits anything and never stores what people type.
 
-Version 0.3.0. Web app, Chrome extension and Android app share one rule set.
+Version 0.4.0. Web app, Chrome extension and Android app share one rule set. Nepali is the default language everywhere; English is one tap away.
+
+## Built for every Nepali
+
+- **Young people**: the home page starts from life moments (just turned 16, going abroad to study or work, learning to ride or drive, first job) and shows the services that usually come with each.
+- **Elders**: a text-size button in the header (three levels, remembered), large tap targets, and a large-print checklist on every service page to print and tick with a pen at the office.
+- **Families helping someone else**: a "helping my parents or grandparents" moment that switches to large text and points to the printable checklist.
+- **Everyone**: Nepali first, Devanagari numerals in Nepali mode, works on small phones and slow connections, no account needed.
 
 ## The citizen workflow
 
@@ -22,12 +29,12 @@ Version 0.3.0. Web app, Chrome extension and Android app share one rule set.
 | `src/lib/rules` | The field rule system: types, built-in rules, engine, database loader |
 | `src/lib/formEngine.ts`, `guidanceEngine.ts`, `validationEngine.ts` | Pure engines (tested in `tests/`) |
 | `src/lib/journey.ts` | Browser-only progress store for the workflow |
-| `src/components/journey`, `home`, `kit`, `assistant` | Redesigned citizen UI |
+| `src/components/journey`, `home`, `kit`, `assistant` | Citizen UI: workflow, home, shared pieces, form helper |
+| `src/lib/copy.ts` | All citizen-facing text, in Nepali and English |
 | `src/components/admin`, `src/app/admin` | Admin: services, portals, rules, audit log |
 | `prisma/` | Schema and seed |
-| `public/extension` | Chrome MV3 extension |
-| `public/mobile-android` | Native Android app (Kotlin, Compose) |
-| `public/mobile` | Older Expo prototype, not maintained; the Kotlin app replaces it |
+| `apps/extension` | Chrome MV3 extension |
+| `apps/android` | Native Android app (Kotlin, Compose) |
 | `scripts/export-rules.ts` | Exports the built-in rules to the extension and Android |
 
 ## Setup
@@ -47,7 +54,7 @@ The seed creates the admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`. With no passwo
 
 Production: `npm run build && npm start`. The server refuses to start without a `NEXTAUTH_SECRET` of at least 32 characters.
 
-Checks: `npm test`, `npm run typecheck`, `npm run lint`.
+Checks: `npm test` (engines plus a server-render test of every citizen page), `npm run typecheck`, `npm run lint`.
 
 ## Field rules: one source for every client
 
@@ -98,15 +105,15 @@ Roles are re-read from the database on every admin API call. Login is limited to
 
 ## Browser extension
 
-1. Set `SAHIKADAM_DEFAULT_API` in `public/extension/config.js` to your server, and add the same origin to `host_permissions` and `connect-src` in `manifest.json`.
-2. Chrome → `chrome://extensions` → Developer mode → Load unpacked → `public/extension`.
+1. Set `SAHIKADAM_DEFAULT_API` in `apps/extension/config.js` to your server, and add the same origin to `host_permissions` and `connect-src` in `manifest.json`.
+2. Chrome → `chrome://extensions` → Developer mode → Load unpacked → `apps/extension`.
 
 People can override the server address in the side panel footer. When the server is unreachable, the panel falls back to the bundled rules and says so.
 
 ## Android app
 
 ```bash
-cd public/mobile-android
+cd apps/android
 ./gradlew testDebugUnitTest             # JVM tests: rules and label handling
 ./gradlew assembleDebug                 # talks to http://10.0.2.2:3000 (emulator → host)
 ./gradlew assembleRelease -Psahikadam.apiBaseUrl=https://your-domain

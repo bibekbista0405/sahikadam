@@ -14,7 +14,8 @@ export function Footer() {
     { href: '/privacy', label: pick(C.navPrivacy) },
   ]
   return (
-    <footer className="border-t border-rule bg-surface">
+    <footer className="bg-surface print:hidden">
+      <div className="sk-dhaka" aria-hidden="true" />
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:grid-cols-[1fr_auto]">
         <div className="max-w-md">
           <p className="text-lg font-extrabold text-ink">

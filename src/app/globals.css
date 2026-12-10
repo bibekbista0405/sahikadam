@@ -113,6 +113,13 @@
   html {
     font-size: 106.25%;
   }
+  /* Reading size chosen in the header, for older readers and small screens. */
+  html[data-text="lg"] {
+    font-size: 118.75%;
+  }
+  html[data-text="xl"] {
+    font-size: 131.25%;
+  }
   body {
     @apply bg-background text-foreground;
     text-rendering: optimizeLegibility;
@@ -153,6 +160,19 @@
     border-bottom: 0;
     border-radius: 0.45rem 0.45rem 0 0;
     white-space: nowrap;
+  }
+
+  /* Dhaka-cloth band: the geometric weave of the dhaka topi and shawl. */
+  .sk-dhaka {
+    height: 8px;
+    background-color: var(--color-ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Cpath d='M0 16 8 0 16 16Z' fill='%23c3122f'/%3E%3Cpath d='M8 0 16 16 24 0Z' fill='%231c7a4c'/%3E%3Cpath d='M16 16 24 0 32 16Z' fill='%23e39b12'/%3E%3Cpath d='M8 9 10 11.5 8 14 6 11.5Z M16 2 18 4.5 16 7 14 4.5Z M24 9 26 11.5 24 14 22 11.5Z' fill='%23fff'/%3E%3C/svg%3E");
+    background-size: 16px 8px;
+    background-repeat: repeat-x;
+  }
+  .sk-dhaka-tall {
+    height: 14px;
+    background-size: 28px 14px;
   }
 
   /* The rubber stamp. */
@@ -196,4 +216,10 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@media print {
+  html, html[data-text] { font-size: 100%; }
+  body { background: #fff; }
+  @page { margin: 14mm; }
 }

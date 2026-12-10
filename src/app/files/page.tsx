@@ -15,6 +15,7 @@ export default async function FilesPage() {
         titleNe: s.titleNe,
         categoryEn: s.category.nameEn,
         categoryNe: s.category.nameNe,
+        categorySlug: s.category.slug,
         departmentEn: s.departmentEn,
         departmentNe: s.departmentNe,
       }))}

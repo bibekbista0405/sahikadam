@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useLanguage } from '@/components/language-provider'
 import { LanguageToggle } from '@/components/language-toggle'
+import { TextSizeToggle } from '@/components/text-size-toggle'
 import { C } from '@/lib/copy'
 import { useFiles } from '@/lib/journey'
 import { cn } from '@/lib/utils'
@@ -21,7 +22,8 @@ export function Header() {
   const active = (href: string) => pathname === href || pathname.startsWith(href + '/')
 
   return (
-    <header className="sticky top-0 z-40 border-b border-rule bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
+    <header className="sticky top-0 z-40 border-b border-rule bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85 print:hidden">
+      <div className="sk-dhaka" aria-hidden="true" />
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
         <Link href="/" className="flex items-center gap-2.5" aria-label="SahiKadam home">
           <Image src="/logo-symbol.svg" alt="" width={34} height={34} priority className="h-[34px] w-[34px]" />
@@ -48,7 +50,10 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <LanguageToggle className="ml-auto" />
+        <div className="ml-auto flex items-center gap-2">
+          <TextSizeToggle />
+          <LanguageToggle />
+        </div>
       </div>
     </header>
   )

@@ -38,10 +38,6 @@
   ],
   "exclude": [
     "node_modules",
-    "public/mobile",
-    "public/mobile-android",
-    "examples",
-    "upload",
-    "mini-services"
+    "apps"
   ]
 }
