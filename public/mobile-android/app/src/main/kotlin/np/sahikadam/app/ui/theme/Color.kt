@@ -2,21 +2,18 @@ package np.sahikadam.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Brand palette — matches the redesigned web/extension
-val Brand       = Color(0xFF0F7A5A)
-val BrandDeep   = Color(0xFF0B5C43)
-val BrandSoft   = Color(0xFFEAF6F1)
-val BrandMist   = Color(0xFFF5FBF8)
-
-val Ink         = Color(0xFF0E1B14)
-val Ink2        = Color(0xFF3A4A41)
-val Muted       = Color(0xFF6B7A72)
-val Line        = Color(0xFFE8EDEA)
-val Line2       = Color(0xFFF1F4F2)
-val Surface     = Color(0xFFFFFFFF)
-val Surface2    = Color(0xFFFAFBFA)
-
-val Amber       = Color(0xFFB8650A)
-val AmberSoft   = Color(0xFFFFF5E6)
-val Rose        = Color(0xFFB23B3B)
-val RoseSoft    = Color(0xFFFCEDED)
+// Same palette as the web app.
+val Ink = Color(0xFF102A54)
+val InkDeep = Color(0xFF0B1F40)
+val TextColor = Color(0xFF1B2638)
+val Slate = Color(0xFF4E5F78)
+val Paper = Color(0xFFF4F6FA)
+val Surface = Color(0xFFFFFFFF)
+val Rule = Color(0xFFD9E0EA)
+val Wash = Color(0xFFE7EDF7)
+val Stamp = Color(0xFFC3122F)
+val StampSoft = Color(0xFFFBE9EC)
+val Marigold = Color(0xFFE39B12)
+val MarigoldSoft = Color(0xFFFDF3DC)
+val Leaf = Color(0xFF1C7A4C)
+val LeafSoft = Color(0xFFE3F3EA)

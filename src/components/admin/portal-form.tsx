@@ -64,7 +64,6 @@ export function PortalForm({
         verificationStatus: form.verificationStatus,
         serviceId: form.serviceId || null,
       }
-      if (mode === 'edit' && form.verifiedBy) body.verifiedBy = form.verifiedBy
       const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       if (!res.ok) {
         const j = await res.json().catch(() => ({}))
@@ -149,8 +148,9 @@ export function PortalForm({
           </div>
           {mode === 'edit' && (
             <div className="space-y-1.5">
-              <Label htmlFor="verifiedBy">Verified by (email)</Label>
-              <Input id="verifiedBy" value={form.verifiedBy} onChange={(e) => set('verifiedBy', e.target.value)} placeholder="admin@sahikadam.np" className="h-11" />
+              <Label htmlFor="verifiedBy">Verified by</Label>
+              <Input id="verifiedBy" value={form.verifiedBy || '—'} readOnly className="h-11 bg-muted" />
+              <p className="text-xs text-brand-muted">Set automatically to the admin who marks the portal verified.</p>
             </div>
           )}
         </CardContent>

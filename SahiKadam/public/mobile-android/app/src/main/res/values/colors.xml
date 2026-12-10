@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#FF003893</color>
+    <color name="brand_deep">#FF002766</color>
+    <color name="brand_soft">#FFE6EBF5</color>
+    <color name="accent">#FFDC143C</color>
+    <color name="accent_soft">#FFFBE7EC</color>
+    <color name="ink">#FF0E1B2E</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="background">#FFFAFBFC</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="ic_launcher_background">#FF003893</color>
+</resources>

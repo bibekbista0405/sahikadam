@@ -1,15 +1,13 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
+import { getAuthSecret } from '@/lib/env'
 
-const SECRET = process.env.NEXTAUTH_SECRET || 'sahikadam-dev-secret-change-in-production'
-
-// Protect /admin/* except /admin/login. Redirect unauthenticated users to /admin/login.
+// Protect /admin/* except /admin/login. API routes enforce roles themselves.
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl
-  if (!pathname.startsWith('/admin')) return NextResponse.next()
   if (pathname === '/admin/login') return NextResponse.next()
-  const token = await getToken({ req, secret: SECRET })
+  const token = await getToken({ req, secret: getAuthSecret() })
   if (!token) {
     const url = req.nextUrl.clone()
     url.pathname = '/admin/login'

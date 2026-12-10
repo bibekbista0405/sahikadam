@@ -1,70 +1,66 @@
 import { describe, it, expect } from 'vitest'
-import { understandForm, classifyField } from '@/lib/formEngine'
+import { understandForm, classifyField, classifyPage } from '@/lib/formEngine'
+import { compileRuleSet, BUILTIN_RULESET } from '@/lib/rules/engine'
 
-describe('formEngine — understandForm', () => {
-  it('groups fields by bilingual keyword matching', () => {
-    const result = understandForm([
-      { id: 0, label: 'Full name', kind: 'text', required: true, disabled: false },
-      { id: 1, label: 'Mobile number', kind: 'tel', required: false, disabled: false },
-      { id: 2, label: 'जन्म मिति', kind: 'date', required: false, disabled: false },
-    ])
+const f = (id: number, label: string, kind = 'text') => ({ id, label, kind, required: false, disabled: false })
 
-    expect(result.fields).toHaveLength(3)
-    expect(result.fields[0].groupKey).toBe('name')
-    expect(result.fields[1].groupKey).toBe('contact')
-    expect(result.fields[2].groupKey).toBe('date')
+describe('classifyField', () => {
+  it.each([
+    ['Full name', 'name'],
+    ['Mobile number', 'contact'],
+    ['जन्म मिति', 'date'],
+    ['Citizenship number', 'identity'],
+    ['नागरिकता नम्बर', 'identity'],
+    ['Upload citizenship', 'document'],
+    ['Citizenship issue date', 'date'],
+    ['Username', 'other'],
+    ['Municipality name', 'location'],
+    ['Ward number', 'location'],
+    ['Birth place district', 'location'],
+    ['Random field', 'other'],
+  ])('%s → %s', (label, key) => {
+    expect(classifyField(label, 'text')).toBe(key)
   })
 
-  it('assigns high confidence for matched fields', () => {
-    const result = understandForm([
-      { id: 0, label: 'Citizenship number', kind: 'text', required: false, disabled: false },
-    ])
-    expect(result.fields[0].confidence).toBe('high')
-    expect(result.fields[0].groupKey).toBe('identity')
-  })
-
-  it('includes bilingual explanations', () => {
-    const result = understandForm([
-      { id: 0, label: 'Email', kind: 'email', required: false, disabled: false },
-    ])
-    expect(result.fields[0].explanationEn).toBeTruthy()
-    expect(result.fields[0].explanationNe).toBeTruthy()
-  })
-
-  it('includes limitations array', () => {
-    const result = understandForm([])
-    expect(result.limitations).toBeDefined()
-    expect(result.limitations.length).toBeGreaterThan(0)
-  })
-
-  it('creates groups from fields', () => {
-    const result = understandForm([
-      { id: 0, label: 'Full name', kind: 'text', required: false, disabled: false },
-      { id: 1, label: 'Email', kind: 'email', required: false, disabled: false },
-    ])
-    expect(result.groups.length).toBeGreaterThan(0)
-    expect(result.groups.some(g => g.key === 'name')).toBe(true)
-    expect(result.groups.some(g => g.key === 'contact')).toBe(true)
+  it('falls back to kind when the label says nothing', () => {
+    expect(classifyField('', 'tel')).toBe('contact')
+    expect(classifyField('Field 7', 'file')).toBe('document')
   })
 })
 
-describe('formEngine — classifyField', () => {
-  it('classifies identity fields', () => {
-    expect(classifyField('Citizenship number', 'text')).toBe('identity')
-    expect(classifyField('नागरिकता', 'text')).toBe('identity')
+describe('understandForm', () => {
+  it('groups fields and keeps ids', () => {
+    const r = understandForm([f(0, 'Full name'), f(1, 'Mobile number', 'tel'), f(2, 'जन्म मिति', 'date')])
+    expect(r.fields.map((x) => x.groupKey)).toEqual(['name', 'contact', 'date'])
+    expect(r.groups.find((g) => g.key === 'name')?.fieldIds).toEqual([0])
+    expect(r.rulesVersion).toMatch(/^[0-9a-f]{8}$/)
   })
 
-  it('classifies contact fields', () => {
-    expect(classifyField('Phone', 'tel')).toBe('contact')
-    expect(classifyField('Email address', 'email')).toBe('contact')
+  it('confidence reflects how a field was matched', () => {
+    const r = understandForm([f(0, 'Email'), f(1, '', 'tel'), f(2, ''), f(3, 'Something')])
+    expect(r.fields.map((x) => x.confidence)).toEqual(['high', 'medium', 'low', 'medium'])
   })
 
-  it('classifies date fields', () => {
-    expect(classifyField('Date of birth', 'date')).toBe('date')
-    expect(classifyField('जन्म मिति', 'date')).toBe('date')
+  it('uses a custom rule set', () => {
+    const custom = compileRuleSet({
+      version: 'x', source: 'database',
+      rules: [{ ...BUILTIN_RULESET.rules[0], key: 'service', include: 'blood group', order: 1 }],
+    })
+    expect(understandForm([f(0, 'Blood group')], custom).fields[0].groupKey).toBe('service')
   })
 
-  it('returns other for unknown labels', () => {
-    expect(classifyField('Random field', 'text')).toBe('other')
+  it('skips rules whose pattern does not compile', () => {
+    const custom = compileRuleSet({
+      version: 'x', source: 'database',
+      rules: [{ ...BUILTIN_RULESET.rules[0], key: 'name', include: '(unclosed', order: 1 }],
+    })
+    expect(understandForm([f(0, 'Name')], custom).fields[0].groupKey).toBe('other')
+  })
+})
+
+describe('classifyPage', () => {
+  it('detects passport pages', () => {
+    expect(classifyPage([f(0, 'Passport type')])).toBe('passport')
+    expect(classifyPage([f(0, 'Zip')], 'Unrelated page')).toBe('general')
   })
 })

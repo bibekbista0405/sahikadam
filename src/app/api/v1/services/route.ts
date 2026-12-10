@@ -1,33 +1,12 @@
 import { NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { listPublishedServices, listPublishedServiceDetails } from '@/lib/services'
 
 export const dynamic = 'force-dynamic'
 
-// GET /api/v1/services — list all published services with their category.
-export async function GET() {
-  const services = await db.service.findMany({
-    where: { status: 'published' },
-    include: { category: true },
-    orderBy: { titleEn: 'asc' },
-  })
-  const out = services.map((s) => ({
-    id: s.id,
-    titleEn: s.titleEn,
-    titleNe: s.titleNe,
-    descriptionEn: s.descriptionEn,
-    descriptionNe: s.descriptionNe,
-    status: s.status,
-    departmentEn: s.departmentEn,
-    departmentNe: s.departmentNe,
-    officialUrl: s.officialUrl,
-    verificationStatus: s.verificationStatus,
-    categoryId: s.categoryId,
-    categorySlug: s.category.slug,
-    categoryNameEn: s.category.nameEn,
-    categoryNameNe: s.category.nameNe,
-    processingTimeEn: s.processingTimeEn,
-    processingTimeNe: s.processingTimeNe,
-    lastVerifiedAt: s.lastVerifiedAt,
-  }))
-  return NextResponse.json({ services: out })
+// GET /api/v1/services[?expand=kb] — published services. expand=kb includes
+// documents, steps, fees and portals (used by the Android offline cache).
+export async function GET(req: Request) {
+  const expand = new URL(req.url).searchParams.get('expand') === 'kb'
+  const services = expand ? await listPublishedServiceDetails() : await listPublishedServices()
+  return NextResponse.json({ services })
 }

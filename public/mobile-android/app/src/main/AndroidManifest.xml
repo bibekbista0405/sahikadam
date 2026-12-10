@@ -18,7 +18,8 @@
     <!-- Granted via Settings > Accessibility > SahiKadam (the user must enable it manually) -->
     <application
         android:name=".SahiKadamApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
@@ -46,7 +47,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Floating guidance bubble that helps the user fill government forms step by step. No data is collected or transmitted." />
+                android:value="Floating helper that explains government form fields while the user fills them in a browser. Started and stopped by the user; collects and transmits no form data." />
         </service>
 
         <!-- Accessibility service — detects forms in the active browser -->

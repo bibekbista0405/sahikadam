@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { requireAdmin, audit } from '@/lib/admin'
+import { requireRole, audit } from '@/lib/admin'
+import { fieldRuleSchema, validationRuleSchema, readJson, zodMessage } from '@/lib/adminSchemas'
+import { invalidateRuleCache } from '@/lib/rules/load'
 
 export const dynamic = 'force-dynamic'
 
-// GET /api/admin/rules — list all form field rules + validation rules
 export async function GET() {
-  const ctx = await requireAdmin()
-  if (!ctx.ok) return NextResponse.json({ error: 'Unauthorized' }, { status: ctx.status || 401 })
+  const ctx = await requireRole('editor')
+  if (!ctx.ok) return ctx.response
   const [fieldRules, validationRules] = await Promise.all([
     db.formFieldRule.findMany({ orderBy: { sortOrder: 'asc' } }),
     db.validationRule.findMany({ orderBy: { fieldKey: 'asc' } }),
@@ -15,56 +16,29 @@ export async function GET() {
   return NextResponse.json({ fieldRules, validationRules })
 }
 
-// POST /api/admin/rules — create a form field rule
 export async function POST(req: Request) {
-  const ctx = await requireAdmin()
-  if (!ctx.ok) return NextResponse.json({ error: 'Unauthorized' }, { status: ctx.status || 401 })
-  let body: Record<string, unknown>
-  try {
-    body = await req.json()
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 })
-  }
-  const ruleType = String(body.ruleType || 'field') // 'field' or 'validation'
-  const str = (k: string, fallback = '') => (typeof body[k] === 'string' ? body[k] : fallback)
+  const ctx = await requireRole('admin')
+  if (!ctx.ok) return ctx.response
+  const body = await readJson(req)
+  const ruleType = (body as { ruleType?: unknown } | null)?.ruleType === 'validation' ? 'validation' : 'field'
 
   if (ruleType === 'validation') {
-    const fieldKey = str('fieldKey')
-    if (!fieldKey) return NextResponse.json({ error: 'fieldKey is required.' }, { status: 400 })
-    const existing = await db.validationRule.findUnique({ where: { fieldKey } })
-    if (existing) return NextResponse.json({ error: 'Validation rule already exists.' }, { status: 409 })
-    const created = await db.validationRule.create({
-      data: {
-        fieldKey,
-        pattern: str('pattern'),
-        descriptionEn: str('descriptionEn'),
-        descriptionNe: str('descriptionNe'),
-        errorEn: str('errorEn'),
-        errorNe: str('errorNe'),
-      },
-    })
-    await audit(ctx.user!.id, 'create_validation_rule', 'validation_rule', created.id, `Created ${created.fieldKey}`)
+    const parsed = validationRuleSchema.safeParse(body)
+    if (!parsed.success) return NextResponse.json({ error: zodMessage(parsed.error) }, { status: 400 })
+    if (await db.validationRule.findUnique({ where: { fieldKey: parsed.data.fieldKey } })) {
+      return NextResponse.json({ error: 'Validation rule already exists.' }, { status: 409 })
+    }
+    const created = await db.validationRule.create({ data: parsed.data })
+    await audit(ctx.user.id, 'create_validation_rule', 'validation_rule', created.id, `Created ${created.fieldKey}`)
     return NextResponse.json({ rule: created }, { status: 201 })
   }
 
-  // Default: form field rule
-  const groupKey = str('groupKey')
-  if (!groupKey) return NextResponse.json({ error: 'groupKey is required.' }, { status: 400 })
+  const parsed = fieldRuleSchema.safeParse(body)
+  if (!parsed.success) return NextResponse.json({ error: zodMessage(parsed.error) }, { status: 400 })
   const created = await db.formFieldRule.create({
-    data: {
-      groupKey,
-      labelPatterns: str('labelPatterns'),
-      titleEn: str('titleEn'),
-      titleNe: str('titleNe'),
-      explanationEn: str('explanationEn'),
-      explanationNe: str('explanationNe'),
-      exampleEn: body.exampleEn ? String(body.exampleEn) : null,
-      exampleNe: body.exampleNe ? String(body.exampleNe) : null,
-      checksEn: str('checksEn', '[]'),
-      checksNe: str('checksNe', '[]'),
-      sortOrder: Number(body.sortOrder || 0),
-    },
+    data: { ...parsed.data, exampleEn: parsed.data.exampleEn ?? null, exampleNe: parsed.data.exampleNe ?? null },
   })
-  await audit(ctx.user!.id, 'create_field_rule', 'field_rule', created.id, `Created rule for ${created.groupKey}`)
+  invalidateRuleCache()
+  await audit(ctx.user.id, 'create_field_rule', 'field_rule', created.id, `Created rule for ${created.groupKey}`)
   return NextResponse.json({ rule: created }, { status: 201 })
 }

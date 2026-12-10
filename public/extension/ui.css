@@ -5,29 +5,31 @@
    ============================================================ */
 
 :root {
-  /* Brand */
-  --brand:        #0F7A5A;
-  --brand-deep:   #0B5C43;
-  --brand-soft:   #EAF6F1;
-  --brand-mist:   #F5FBF8;
+  /* Brand — matches the SahiKadam logo (Nepal flag palette) */
+  --brand:        #102A54;   /* Nepal flag blue */
+  --brand-deep:   #0B1F40;
+  --brand-soft:   #E7EDF7;
+  --brand-mist:   #F4F6FA;
+  --accent:       #C3122F;   /* Nepal flag crimson */
+  --accent-soft:  #FBE9EC;
 
   /* Neutrals */
-  --ink:          #0E1B14;
-  --ink-2:        #3A4A41;
-  --muted:        #6B7A72;
-  --line:         #E8EDEA;
-  --line-2:       #F1F4F2;
+  --ink:          #1B2638;
+  --ink-2:        #3A4A61;
+  --muted:        #4E5F78;
+  --line:         #D9E0EA;
+  --line-2:       #F1F4F8;
   --surface:      #FFFFFF;
-  --surface-2:    #FAFBFA;
+  --surface-2:    #FAFBFC;
 
   /* States */
-  --amber:        #B8650A;
-  --amber-soft:   #FFF5E6;
+  --amber:        #8A5A00;
+  --amber-soft:   #FDF3DC;
   --rose:         #B23B3B;
   --rose-soft:    #FCEDED;
 
   /* Type */
-  --font: 'Inter', 'Noto Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font: 'Mukta', 'Noto Sans Devanagari', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Radius */
   --r-sm: 8px;
@@ -36,9 +38,9 @@
   --r-xl: 22px;
 
   /* Shadow */
-  --shadow-sm: 0 1px 2px rgba(14,27,20,.04), 0 1px 1px rgba(14,27,20,.03);
-  --shadow:    0 4px 14px rgba(14,27,20,.06);
-  --shadow-lg: 0 10px 30px rgba(14,27,20,.08);
+  --shadow-sm: 0 1px 2px rgba(14,27,46,.04), 0 1px 1px rgba(14,27,46,.03);
+  --shadow:    0 4px 14px rgba(14,27,46,.06);
+  --shadow-lg: 0 10px 30px rgba(14,27,46,.08);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,12 +69,12 @@ a { color: inherit; text-decoration: none; }
 .brand-mark {
   width: 34px; height: 34px;
   border-radius: 10px;
-  background: linear-gradient(140deg, var(--brand) 0%, var(--brand-deep) 100%);
-  color: #fff;
-  display: grid; place-items: center;
-  font-size: 18px; font-weight: 700;
-  letter-spacing: 0;
-  box-shadow: 0 2px 6px rgba(15,122,90,.25);
+  background-image: url("icons/icon48.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: 0 2px 6px rgba(0,56,147,.18);
+  flex-shrink: 0;
 }
 .brand-text strong {
   font-size: 14px; font-weight: 700; line-height: 1.15;
@@ -741,3 +743,12 @@ main { flex: 1; padding: 22px 22px; overflow-y: auto; }
     transition: none !important;
   }
 }
+
+/* v1.1 additions */
+.official-link[hidden] { display: none !important; }
+.server-settings { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.server-settings summary { cursor: pointer; }
+.server-settings input { width: 100%; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); font: inherit; color: var(--ink); }
+.server-settings input[aria-invalid="true"] { border-color: var(--accent); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+:focus-visible { outline: 3px solid #1F56C2; outline-offset: 2px; }

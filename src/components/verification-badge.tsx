@@ -1,78 +1,27 @@
 'use client'
 
-import { CheckCircle2, AlertTriangle, XCircle, ShieldQuestion } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { BadgeCheck, CircleDashed, CircleX } from 'lucide-react'
 import { useLanguage } from '@/components/language-provider'
+import { cn } from '@/lib/utils'
 
-type Status = 'verified' | 'needs_verification' | 'rejected' | 'pilot' | 'planned' | 'published' | 'archived'
+const MAP = {
+  verified: { en: 'Checked against official source', ne: 'आधिकारिक स्रोतसँग भिडाइएको', cls: 'text-leaf bg-leaf-soft', Icon: BadgeCheck },
+  needs_verification: { en: 'Not yet checked', ne: 'अझै नभिडाइएको', cls: 'text-ink bg-marigold-soft', Icon: CircleDashed },
+  rejected: { en: 'Marked incorrect', ne: 'गलत भनी चिन्हित', cls: 'text-stamp bg-stamp-soft', Icon: CircleX },
+  published: { en: 'Published', ne: 'प्रकाशित', cls: 'text-leaf bg-leaf-soft', Icon: BadgeCheck },
+  pilot: { en: 'Pilot', ne: 'पाइलट', cls: 'text-ink bg-wash', Icon: CircleDashed },
+  planned: { en: 'Planned', ne: 'योजनामा', cls: 'text-ink bg-wash', Icon: CircleDashed },
+  archived: { en: 'Archived', ne: 'संग्रहित', cls: 'text-slate bg-muted', Icon: CircleX },
+} as const
 
-const MAP: Record<Status, { en: string; ne: string; cls: string; Icon: typeof CheckCircle2 }> = {
-  verified: {
-    en: 'Verified',
-    ne: 'पुष्टि भएको',
-    cls: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    Icon: CheckCircle2,
-  },
-  needs_verification: {
-    en: 'Needs verification',
-    ne: 'पुष्टि चाहियो',
-    cls: 'bg-amber-100 text-amber-800 border-amber-200',
-    Icon: AlertTriangle,
-  },
-  rejected: {
-    en: 'Rejected',
-    ne: 'अस्वीकृत',
-    cls: 'bg-rose-100 text-rose-800 border-rose-200',
-    Icon: XCircle,
-  },
-  pilot: {
-    en: 'Pilot',
-    ne: 'पाइलट',
-    cls: 'bg-sky-100 text-sky-800 border-sky-200',
-    Icon: ShieldQuestion,
-  },
-  planned: {
-    en: 'Planned',
-    ne: 'योजना',
-    cls: 'bg-violet-100 text-violet-800 border-violet-200',
-    Icon: ShieldQuestion,
-  },
-  published: {
-    en: 'Published',
-    ne: 'प्रकाशित',
-    cls: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    Icon: CheckCircle2,
-  },
-  archived: {
-    en: 'Archived',
-    ne: 'संग्रहित',
-    cls: 'bg-gray-100 text-gray-700 border-gray-200',
-    Icon: XCircle,
-  },
-}
-
-export function VerificationBadge({
-  status,
-  className,
-}: {
-  status: string
-  className?: string
-}) {
+export function VerificationBadge({ status, className }: { status: string; className?: string }) {
   const { lang } = useLanguage()
-  const key = (MAP[status as Status] ? status : 'needs_verification') as Status
-  const entry = MAP[key]
-  const label = lang === 'en' ? entry.en : entry.ne
-  const Icon = entry.Icon
+  const e = MAP[status as keyof typeof MAP] ?? MAP.needs_verification
+  const Icon = e.Icon
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold',
-        entry.cls,
-        className,
-      )}
-    >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      {label}
+    <span className={cn('inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[0.82rem] font-semibold', e.cls, className)}>
+      <Icon className="h-4 w-4" aria-hidden="true" />
+      {lang === 'en' ? e.en : e.ne}
     </span>
   )
 }

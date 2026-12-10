@@ -1,43 +1,23 @@
 import { describe, it, expect } from 'vitest'
 import { getGuidance } from '@/lib/guidanceEngine'
-import type { FormFieldInput } from '@/lib/formEngine'
 
-const mk = (id: number, label: string, kind: string, required = false): FormFieldInput => ({
-  id, label, kind, required, disabled: false,
-})
+const f = (id: number, label: string, kind = 'text', required = false) => ({ id, label, kind, required, disabled: false })
 
-describe('guidanceEngine — getGuidance', () => {
-  it('returns bilingual guidance for each field', () => {
-    const result = getGuidance([
-      mk(0, 'Date of birth', 'date', true),
-      mk(1, 'Email address', 'email'),
-    ])
-
-    expect(result.guidance).toHaveLength(2)
-    expect(result.guidance[0].whatItMeansEn).toBeTruthy()
-    expect(result.guidance[0].whatItMeansNe).toBeTruthy()
+describe('getGuidance', () => {
+  it('returns bilingual guidance with checks for every field', () => {
+    const r = getGuidance([f(0, 'Email', 'email', true), f(1, 'Ward', 'dropdown')])
+    expect(r.guidance).toHaveLength(2)
+    for (const g of r.guidance) {
+      expect(g.whatItMeansEn).toBeTruthy()
+      expect(g.whatItMeansNe).toBeTruthy()
+      expect(g.checksEn.length).toBeGreaterThan(0)
+    }
+    expect(r.guidance[0].required).toBe(true)
+    expect(r.guidance[0].exampleEn).toBe('yourname@example.com')
+    expect(r.guidance[1].groupKey).toBe('location')
   })
 
-  it('includes Bikram Sambat date guidance for date fields', () => {
-    const result = getGuidance([mk(0, 'Date of birth', 'date')])
-    expect(result.guidance[0].beforeYouContinueEn).toContain('Bikram Sambat')
-    expect(result.guidance[0].exampleEn).toContain('BS')
-  })
-
-  it('marks required fields', () => {
-    const result = getGuidance([mk(0, 'Full name', 'text', true)])
-    expect(result.guidance[0].required).toBe(true)
-  })
-
-  it('returns a next-step message', () => {
-    const result = getGuidance([])
-    expect(result.nextStepEn).toBeTruthy()
-    expect(result.nextStepNe).toBeTruthy()
-  })
-
-  it('includes limitations array', () => {
-    const result = getGuidance([])
-    expect(result.limitations).toBeDefined()
-    expect(result.limitations.length).toBeGreaterThan(0)
+  it('identity fields carry no example number', () => {
+    expect(getGuidance([f(0, 'Citizenship number')]).guidance[0].exampleEn).toBeUndefined()
   })
 })

@@ -3,8 +3,8 @@
 
 const T = {
   en: {
-    kicker: "LET'S DO THIS TOGETHER",
-    navCheck: "CHECK", navGuide: "UNDERSTAND", navReady: "READY",
+    kicker: "Let's do this together",
+    navCheck: "Check", navGuide: "Understand", navReady: "Ready",
     title: "No need to worry.<br><em>We'll go step by step.</em>",
     sub: "We'll look at the form with you and explain what each part means — in plain words.",
     trust: "We never submit a form for you.",
@@ -28,8 +28,11 @@ const T = {
     found: "We found",
     forms: "form(s)",
     fields: "form fields",
-    gov: ".gov.np domain pattern · not verified",
-    notGov: "Website not confirmed as .gov.np",
+    gov: "Registered government website",
+    govPending: "Listed by SahiKadam, not yet verified",
+    notGov: "Not in SahiKadam's list. Check the address bar carefully.",
+    offline: "Could not reach SahiKadam. Showing basic help.",
+    serverTitle: "Server", save: "Save",
     noFields: "We couldn't find any readable form fields here. The page may use a special embedded form or require a different step.",
     fieldCount: "fields found",
     required: "Required",
@@ -71,8 +74,11 @@ const T = {
     found: "भेटियो",
     forms: "फाराम",
     fields: "फाँट",
-    gov: ".gov.np डोमेन ढाँचा · पुष्टि भएको छैन",
-    notGov: "यो वेबसाइट .gov.np भएको पुष्टि भएन",
+    gov: "दर्ता भएको सरकारी वेबसाइट",
+    govPending: "सहीकदमको सूचीमा छ, अझै पुष्टि भएको छैन",
+    notGov: "सहीकदमको सूचीमा छैन। ठेगाना पट्टी ध्यानले जाँच्नुहोस्।",
+    offline: "सहीकदमसँग जोडिन सकिएन। आधारभूत मद्दत देखाइँदैछ।",
+    serverTitle: "सर्भर", save: "सुरक्षित गर्नुहोस्",
     noFields: "यहाँ पढ्न मिल्ने फाराम फाँट भेटिएन। पृष्ठमा विशेष प्रकारको फाराम हुन सक्छ।",
     fieldCount: "फाँट भेटिए",
     required: "अनिवार्य",
@@ -151,15 +157,19 @@ const GROUP_NAMES = {
 function renderAnalysis() {
   if (!analysis) return;
   const cat = tr("categories")[analysis.category] || tr("categories").general;
-  const hostOk = analysis.domainSignal === "gov-np-pattern";
+  const portal = analysis.portal;
+  const portalState = portal && portal.inRegistry
+    ? (portal.verificationStatus === "verified" ? "gov" : "govPending")
+    : "notGov";
 
   $("scanOutput").innerHTML = `
     <div class="result">
       <div class="result-top">
         <span class="result-check">✓</span>
-        <span class="pill ${hostOk ? 'brand' : 'amber'}">${hostOk ? esc(tr('gov')) : esc(tr('notGov'))}</span>
+        <span class="pill ${portalState === 'gov' ? 'brand' : 'amber'}">${esc(tr(portalState))}</span>
       </div>
       <div class="result-cat">${esc(cat)}</div>
+      ${analysis.offline ? `<div class="result-meta">${esc(tr('offline'))}</div>` : ""}
       <div class="result-meta">${esc(analysis.title || analysis.host)} · ${esc(analysis.host)}</div>
       <div class="result-stats">
         <div class="stat">
@@ -188,8 +198,9 @@ function renderAnalysis() {
   $("fieldGuide").innerHTML = analysis.fields.length ?
     analysis.fields.slice(0, 45).map((f, i) => {
       const showGroup = i === 0 || analysis.fields[i - 1].group !== f.group;
-      const groupHeader = showGroup ?
-        `<div class="field-group-title">${esc(GROUP_NAMES[lang][f.group] || GROUP_NAMES[lang].other)}</div>` : "";
+      const g = serverGuidance(f);
+      const groupName = g ? (lang === "ne" ? g.titleNe : g.titleEn) : (GROUP_NAMES[lang][f.group] || GROUP_NAMES[lang].other);
+      const groupHeader = showGroup ? `<div class="field-group-title">${esc(groupName)}</div>` : "";
       const symbol = f.kind === 'dropdown' ? '⌄' : f.kind === 'long text' ? '¶' : 'Aa';
       const reqText = f.required ?
         `<span class="req">${tr('required')}</span>` :
@@ -209,10 +220,10 @@ function renderAnalysis() {
                 <span class="sep">·</span>
                 <span>${f.confidence} ${lang === 'en' ? 'confidence' : 'विश्वसनीयता'}</span>
               </div>
-              <div class="field-desc">${esc(f.explanation?.[lang] || '')}</div>
+              <div class="field-desc">${esc(groupText(f))}</div>
               <div class="field-help">
                 <div class="field-help-label">${lang === 'en' ? 'Before you fill this in' : 'यो भर्नुअघि'}</div>
-                <div class="field-help-text">${esc(guidanceFor(f, lang))}</div>
+                <div class="field-help-text">${esc(helpText(f))}</div>
               </div>
               ${opts}
             </div>
@@ -225,10 +236,29 @@ function renderAnalysis() {
        <div class="empty-title">${tr('noFields')}</div>
      </div>`;
 
-  $("officialLink").href = locationHref;
+  const link = $("officialLink");
+  const official = portal && portal.inRegistry && /^https:\/\//.test(portal.officialUrl || "") ? portal.officialUrl : null;
+  link.hidden = !official;
+  if (official) link.href = official;
 }
 
-let locationHref = "https://nepal.gov.np/";
+function serverGuidance(f) {
+  return analysis && analysis.guidance ? analysis.guidance.get(f.id) : null;
+}
+
+function groupText(f) {
+  const g = serverGuidance(f);
+  if (g) return lang === "ne" ? g.whatItMeansNe : g.whatItMeansEn;
+  return f.explanation?.[lang] || "";
+}
+
+function helpText(f) {
+  const g = serverGuidance(f);
+  if (!g) return guidanceFor(f, lang);
+  const checks = (lang === "ne" ? g.checksNe : g.checksEn) || [];
+  const req = f.required ? (lang === "ne" ? " यो फाँट अनिवार्य देखिन्छ।" : " This field is marked as required.") : "";
+  return checks.join(" ") + req;
+}
 
 async function inspect() {
   if (typeof chrome === "undefined" || !chrome.tabs) {
@@ -238,13 +268,35 @@ async function inspect() {
   }
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) return;
-  locationHref = tab.url || locationHref;
   $("scanOutput").innerHTML = `<div class="loading"><span class="spinner"></span>${tr('loading')}</div>`;
   try {
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
     const res = await chrome.tabs.sendMessage(tab.id, { type: "SAHIKADAM_ANALYZE_PAGE" });
     if (!res?.ok) throw Error("no response");
     analysis = res;
+    analysis.portal = null;
+    analysis.guidance = null;
+    analysis.offline = false;
+    const [portalRes, guidanceRes] = await Promise.allSettled([
+      resolvePortal(res.host),
+      res.fields.length ? fetchGuidance(res.fields) : Promise.resolve(null)
+    ]);
+    if (portalRes.status === "fulfilled") analysis.portal = portalRes.value;
+    if (guidanceRes.status === "fulfilled" && guidanceRes.value && Array.isArray(guidanceRes.value.guidance)) {
+      analysis.guidance = new Map(guidanceRes.value.guidance.map(g => [g.id, g]));
+      for (const f of analysis.fields) {
+        const g = analysis.guidance.get(f.id);
+        if (g) f.group = g.groupKey;
+      }
+    }
+    analysis.offline = portalRes.status === "rejected" && guidanceRes.status === "rejected";
+    if (!analysis.guidance && res.fields.length) {
+      try {
+        const local = await localGuidance(res.fields);
+        analysis.guidance = new Map(local.guidance.map(g => [g.id, g]));
+        for (const f of analysis.fields) f.group = analysis.guidance.get(f.id)?.groupKey || f.group;
+      } catch (_) { /* keep content-script grouping */ }
+    }
     renderAnalysis();
   } catch (e) {
     $("scanOutput").innerHTML = `<div class="error-box">${tr('error')}</div>`;
@@ -290,4 +342,11 @@ $("clearData").onclick = async () => {
   await storage.remove(["session"]);
   $("scanOutput").textContent = tr("clearDone");
 };
+$("apiBaseSave").onclick = async () => {
+  const v = $("apiBaseInput").value.trim().replace(/\/+$/, "");
+  if (v && !/^https?:\/\/[^\s/]+$/.test(v)) { $("apiBaseInput").setAttribute("aria-invalid", "true"); return; }
+  $("apiBaseInput").removeAttribute("aria-invalid");
+  if (v) await chrome.storage.local.set({ apiBase: v }); else await chrome.storage.local.remove(["apiBase"]);
+};
+chrome.storage.local.get(["apiBase"], s => { $("apiBaseInput").value = s.apiBase || ""; });
 storage.get(["lang"], s => { lang = s.lang || "en"; translate(); screen("scan", 1); });

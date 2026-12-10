@@ -5,6 +5,8 @@
 
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { randomBytes } from 'node:crypto'
+import { DEFAULT_RULES } from '../src/lib/rules/defaultRules'
 
 const prisma = new PrismaClient()
 
@@ -332,133 +334,29 @@ async function main() {
     })
   }
 
-  // ---------- Form field rules (8) ----------
-  const rules = [
-    {
-      groupKey: 'identity',
-      labelPatterns: 'citizenship|national id|identity|नागरिकता|राष्ट्रिय परिचय|परिचयपत्र',
-      titleEn: 'Identity details',
-      titleNe: 'परिचय विवरण',
-      explanationEn:
-        'These fields ask for identity document numbers. Match the spelling and number exactly with your document.',
-      explanationNe:
-        'यी फाँटहरूले परिचयपत्रको नम्बर माग्छन्। हिज्जे र नम्बर आफ्नो कागजातसँग ठ्याक्कै मिलाउनुहोस्।',
-      exampleEn: 'Citizenship no: 12-03-04-01234',
-      exampleNe: 'नागरिकता नम्बर: 12-03-04-01234',
-      checksEn: JSON.stringify([
-        'Keep the document nearby.',
-        'Match the number exactly.',
-        'Do not share the number on social media.',
-      ]),
-      checksNe: JSON.stringify([
-        'कागजात नजिकै राख्नुहोस्।',
-        'नम्बर ठ्याक्कै मिलाउनुहोस्।',
-        'नम्बर सामाजिक सञ्जालमा नसाझेको गर्नुहोस्।',
-      ]),
-      sortOrder: 1,
-    },
-    {
-      groupKey: 'contact',
-      labelPatterns: 'phone|mobile|email|address|contact|सम्पर्क|फोन|मोबाइल|इमेल|ठेगाना',
-      titleEn: 'Contact details',
-      titleNe: 'सम्पर्क विवरण',
-      explanationEn: 'Use contact details you can currently access.',
-      explanationNe: 'हाल प्रयोग गर्न सक्ने सम्पर्क विवरण राख्नुहोस्।',
-      exampleEn: '+977 98XXXXXXXX',
-      exampleNe: '+977 98XXXXXXXX',
-      checksEn: JSON.stringify(['Check the country code.', 'Make sure you receive OTP on this number.']),
-      checksNe: JSON.stringify(['देश कोड जाँच्नुहोस्।', 'यो नम्बरमा OTP आउँछ भन्ने निश्चित गर्नुहोस्।']),
-      sortOrder: 2,
-    },
-    {
-      groupKey: 'date',
-      labelPatterns: 'date|dob|birth|मिति|जन्म',
-      titleEn: 'Dates',
-      titleNe: 'मिति',
-      explanationEn: 'Follow the date format shown by the government website.',
-      explanationNe: 'सरकारी वेबसाइटले देखाएको मिति ढाँचा पालना गर्नुहोस्।',
-      exampleEn: 'BS: 2081-05-15  ·  AD: 2024-08-31',
-      exampleNe: 'BS: 2081-05-15  ·  AD: 2024-08-31',
-      checksEn: JSON.stringify(['Check BS vs AD.', 'Match the format exactly.']),
-      checksNe: JSON.stringify(['BS वा AD जाँच्नुहोस्।', 'ढाँचा ठ्याक्कै मिलाउनुहोस्।']),
-      sortOrder: 3,
-    },
-    {
-      groupKey: 'document',
-      labelPatterns: 'upload|document|photo|attachment|कागजात|फोटो|अपलोड',
-      titleEn: 'Supporting documents',
-      titleNe: 'सहायक कागजात',
-      explanationEn: 'Check the accepted file type and size before selecting a document.',
-      explanationNe: 'कागजात छान्नुअघि स्वीकार्य फाइल प्रकार र आकार जाँच्नुहोस्।',
-      exampleEn: 'PDF, JPG — under 2MB',
-      exampleNe: 'PDF, JPG — २MB भन्दा कम',
-      checksEn: JSON.stringify(['Check accepted file types.', 'Check size limit.', 'Check photo background.']),
-      checksNe: JSON.stringify([
-        'स्वीकार्य फाइल प्रकार जाँच्नुहोस्।',
-        'आकार सीमा जाँच्नुहोस्।',
-        'फोटोको पृष्ठभूमि जाँच्नुहोस्।',
-      ]),
-      sortOrder: 4,
-    },
-    {
-      groupKey: 'name',
-      labelPatterns: 'name|नाम|थर',
-      titleEn: 'Name details',
-      titleNe: 'नामसम्बन्धी विवरण',
-      explanationEn: 'Match the name exactly with your supporting document.',
-      explanationNe: 'सहायक कागजातमा भएको नामसँग ठ्याक्कै मिलाउनुहोस्।',
-      exampleEn: 'First name: Ram  ·  Last name: Sharma',
-      exampleNe: 'पहिलो नाम: राम  ·  थर: शर्मा',
-      checksEn: JSON.stringify(['Match spelling on citizenship.', 'Do not use nicknames.']),
-      checksNe: JSON.stringify(['नागरिकताको हिज्जे मिलाउनुहोस्।', 'उपनाम प्रयोग नगर्नुहोस्।']),
-      sortOrder: 5,
-    },
-    {
-      groupKey: 'location',
-      labelPatterns: 'district|province|municipality|ward|जिल्ला|प्रदेश|पालिका|वडा',
-      titleEn: 'Location',
-      titleNe: 'ठेगाना',
-      explanationEn: 'Choose the correct province, district and local level where requested.',
-      explanationNe: 'मागिएको ठाउँमा सही प्रदेश, जिल्ला र स्थानीय तह छान्नुहोस्।',
-      exampleEn: 'Municipality: Butwal  ·  District: Rupandehi  ·  Province: Lumbini',
-      exampleNe: 'नगरपालिका: बुटवल  ·  जिल्ला: रुपन्देही  ·  प्रदेश: लुम्बिनी',
-      checksEn: JSON.stringify(['Match the official spelling.', 'Pick the correct ward number.']),
-      checksNe: JSON.stringify(['आधिकारिक हिज्जे मिलाउनुहोस्।', 'सही वडा नम्बर छान्नुहोस्।']),
-      sortOrder: 6,
-    },
-    {
-      groupKey: 'service',
-      labelPatterns: 'service|purpose|सेवा|प्रयोजन',
-      titleEn: 'Application purpose',
-      titleNe: 'आवेदनको प्रयोजन',
-      explanationEn: 'Read the available choices and select the one that matches your request.',
-      explanationNe: 'उपलब्ध विकल्प पढेर आफ्नो अनुरोधसँग मिल्ने विकल्प छान्नुहोस्।',
-      exampleEn: 'Passport type: First issuance',
-      exampleNe: 'राहदानी प्रकार: पहिलो पटक',
-      checksEn: JSON.stringify(['Read every option before selecting.', 'Pick the exact match.']),
-      checksNe: JSON.stringify(['छान्नुअघि सबै विकल्प पढ्नुहोस्।', 'ठ्याक्कै मिल्ने छान्नुहोस्।']),
-      sortOrder: 7,
-    },
-    {
-      groupKey: 'other',
-      labelPatterns: '.*',
-      titleEn: 'Other information',
-      titleNe: 'अन्य विवरण',
-      explanationEn: 'Read the nearby instruction before entering information.',
-      explanationNe: 'विवरण भर्नुअघि नजिकैको निर्देशन पढ्नुहोस्।',
-      checksEn: JSON.stringify(['Read nearby help.', 'Enter only what is asked.']),
-      checksNe: JSON.stringify(['नजिकैको निर्देशन पढ्नुहोस्।', 'मागिएको मात्र भर्नुहोस्।']),
-      sortOrder: 8,
-    },
-  ]
-
-  for (const r of rules) {
-    // Upsert by groupKey — assume only one rule per group in this seed.
-    const existing = await prisma.formFieldRule.findFirst({ where: { groupKey: r.groupKey } })
-    if (existing) {
-      await prisma.formFieldRule.update({ where: { id: existing.id }, data: r })
-    } else {
-      await prisma.formFieldRule.create({ data: r })
+  // ---------- Form field rules (from the built-in rule set) ----------
+  // Only fills an empty table, so rules edited in the admin are never overwritten.
+  // Run with SEED_RESET_RULES=1 to replace them with the built-in set.
+  const ruleCount = await prisma.formFieldRule.count()
+  if (ruleCount === 0 || process.env.SEED_RESET_RULES === '1') {
+    await prisma.formFieldRule.deleteMany()
+    for (const r of DEFAULT_RULES) {
+      await prisma.formFieldRule.create({
+        data: {
+          groupKey: r.key,
+          labelPatterns: r.include || '.*',
+          excludePatterns: r.exclude ?? '',
+          titleEn: r.titleEn,
+          titleNe: r.titleNe,
+          explanationEn: r.explanationEn,
+          explanationNe: r.explanationNe,
+          exampleEn: r.exampleEn ?? null,
+          exampleNe: r.exampleNe ?? null,
+          checksEn: JSON.stringify(r.checksEn),
+          checksNe: JSON.stringify(r.checksNe),
+          sortOrder: r.order,
+        },
+      })
     }
   }
 
@@ -466,7 +364,7 @@ async function main() {
   const validationRules = [
     {
       fieldKey: 'phone',
-      pattern: '^(?:\\+977|977)?\\s?(?:9[678]\\d{8}|0\\d{1,2}-?\\d{6,7})$',
+      pattern: '^(?:\\+?977)?9[678]\\d{8}$|^(?:\\+?977|0)[1-9]\\d{7}$',
       descriptionEn: 'Nepal mobile or landline phone number.',
       descriptionNe: 'नेपाली मोबाइल वा ल्यान्डलाइन फोन नम्बर।',
       errorEn: 'Enter a valid Nepal phone number, e.g. +977 98XXXXXXXX.',
@@ -498,17 +396,17 @@ async function main() {
     },
     {
       fieldKey: 'citizenship',
-      pattern: '^[A-Za-z0-9-]{8,16}$',
-      descriptionEn: 'Citizenship certificate number, 8–16 alphanumeric characters.',
-      descriptionNe: 'नागरिकता नम्बर, ८–१६ अक्षर-अंक।',
+      pattern: '^[0-9][0-9/\\- ]*[0-9]$',
+      descriptionEn: 'Citizenship certificate number: digits with dashes or slashes, as printed.',
+      descriptionNe: 'नागरिकता नम्बर: छापिए बमोजिम अंक, ड्यास वा स्ल्यास।',
       errorEn: 'Enter the citizenship number as printed on your certificate.',
       errorNe: 'नागरिकता नम्बर प्रमाणपत्रमा छापिए बमोजिम लेख्नुहोस्।',
     },
     {
       fieldKey: 'national_id',
-      pattern: '^\\d{10,12}$',
-      descriptionEn: 'National ID number, 10–12 digits.',
-      descriptionNe: 'राष्ट्रिय परिचयपत्र नम्बर, १०–१२ अंक।',
+      pattern: '^[0-9][0-9 -]*[0-9]$',
+      descriptionEn: 'National ID number: digits only (length not yet confirmed from an official source).',
+      descriptionNe: 'राष्ट्रिय परिचयपत्र नम्बर: अंक मात्र।',
       errorEn: 'Enter the National ID exactly as printed.',
       errorNe: 'राष्ट्रिय परिचयपत्र छापिए बमोजिम लेख्नुहोस्।',
     },
@@ -522,18 +420,27 @@ async function main() {
     })
   }
 
-  // ---------- Admin user (1) ----------
-  const passwordHash = await bcrypt.hash('admin123', 10)
-  await prisma.user.upsert({
-    where: { email: 'admin@sahikadam.np' },
-    update: { passwordHash },
-    create: {
-      email: 'admin@sahikadam.np',
-      passwordHash,
-      name: 'SahiKadam Admin',
-      role: 'admin',
-    },
-  })
+  // ---------- Admin user ----------
+  // Created once from ADMIN_EMAIL / ADMIN_PASSWORD. An existing user's
+  // password is never changed by re-seeding.
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@sahikadam.local').trim().toLowerCase()
+  const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } })
+  if (!existingAdmin) {
+    let password = process.env.ADMIN_PASSWORD || ''
+    if (!password) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('Set ADMIN_PASSWORD (12+ characters) to create the first admin in production.')
+      }
+      password = randomBytes(12).toString('base64url')
+      console.log(`Created admin ${adminEmail} with generated password: ${password}`)
+      console.log('Store it now; it is not shown again.')
+    } else if (password.length < 12) {
+      throw new Error('ADMIN_PASSWORD must be at least 12 characters.')
+    }
+    await prisma.user.create({
+      data: { email: adminEmail, passwordHash: await bcrypt.hash(password, 12), name: 'SahiKadam Admin', role: 'admin' },
+    })
+  }
 
   console.log('Seed complete.')
 }

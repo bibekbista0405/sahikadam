@@ -68,7 +68,8 @@ model GovernmentPortal {
 model FormFieldRule {
   id          Int      @id @default(autoincrement())
   groupKey    String   // identity, contact, date, document, name, location, service, other
-  labelPatterns String // pipe-separated regex: "citizenship|national id|identity|नागरिकता"
+  labelPatterns String // regex source, matched case-insensitively against the field label
+  excludePatterns String @default("") // regex source; a match vetoes this rule
   titleEn     String
   titleNe     String
   explanationEn String

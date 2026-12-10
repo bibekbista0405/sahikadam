@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#FF0F7A5A</color>
-    <color name="brand_deep">#FF0B5C43</color>
-    <color name="brand_soft">#FFEAF6F1</color>
-    <color name="ink">#FF0E1B14</color>
+    <color name="ink">#FF102A54</color>
+    <color name="ink_deep">#FF0B1F40</color>
+    <color name="paper">#FFF4F6FA</color>
     <color name="surface">#FFFFFFFF</color>
-    <color name="background">#FFFAFBFA</color>
+    <color name="stamp">#FFC3122F</color>
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
-    <color name="ic_launcher_background">#FF0F7A5A</color>
+    <color name="ic_launcher_background">#FF102A54</color>
 </resources>

@@ -1,75 +1,91 @@
 package np.sahikadam.app.ui
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import np.sahikadam.app.data.Service
-import np.sahikadam.app.ui.screens.ChecklistScreen
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import np.sahikadam.app.ui.screens.HomeScreen
-import np.sahikadam.app.ui.screens.ServiceDetailScreen
+import np.sahikadam.app.ui.screens.ServiceScreen
 import np.sahikadam.app.ui.screens.SettingsScreen
 import np.sahikadam.app.util.Strings
-
-private sealed class Route {
-    object Home : Route()
-    data class Detail(val service: Service) : Route()
-    data class Checklist(val title: String) : Route()
-    object Settings : Route()
-}
 
 @Composable
 fun SahiKadamNavigation(
     viewModel: AppViewModel,
+    padding: PaddingValues,
+    overlayGranted: Boolean,
+    accessibilityGranted: Boolean,
     onOpenUrl: (String) -> Unit,
-    onStartOverlay: () -> Unit,
-    contentPadding: androidx.compose.foundation.layout.PaddingValues
+    onStartHelper: () -> Unit,
+    onGrantOverlay: () -> Unit,
+    onGrantAccessibility: () -> Unit,
 ) {
+    val nav = rememberNavController()
     val lang by viewModel.language.collectAsStateWithLifecycle()
+    val services by viewModel.services.collectAsStateWithLifecycle()
+    val progress by viewModel.progress.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val lastResult by viewModel.lastResult.collectAsStateWithLifecycle()
+    val lastFetched by viewModel.lastFetched.collectAsStateWithLifecycle()
     val strings = Strings[lang]
-    var route by remember { mutableStateOf<Route>(Route.Home) }
 
-    AnimatedContent(
-        targetState = route,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
-        label = "screen"
-    ) { current ->
-        when (current) {
-            Route.Home -> HomeScreen(
-                viewModel = viewModel,
+    NavHost(navController = nav, startDestination = "home") {
+        composable("home") {
+            HomeScreen(
+                services = services,
+                progress = progress,
+                refreshing = refreshing,
+                lastResult = lastResult,
+                lang = lang,
                 strings = strings,
-                onServiceClick = { route = Route.Detail(it) },
-                onStartOverlay = { onStartOverlay() },
-                onOpenSettings = { route = Route.Settings },
-                contentPadding = contentPadding
-            )
-            is Route.Detail -> ServiceDetailScreen(
-                service = current.service,
-                strings = strings,
-                onBack = { route = Route.Home },
-                onOpenChecklist = { route = Route.Checklist(it.titleEn) },
-                onOpenUrl = onOpenUrl,
-                contentPadding = contentPadding
-            )
-            is Route.Checklist -> ChecklistScreen(
-                title = current.title,
-                strings = strings,
-                onBack = { route = Route.Home },
-                contentPadding = contentPadding
-            )
-            Route.Settings -> SettingsScreen(
-                strings = strings,
-                currentLang = lang,
+                padding = padding,
                 onToggleLang = { viewModel.toggleLanguage() },
-                onRefreshCache = { viewModel.refresh() },
-                onBack = { route = Route.Home },
-                contentPadding = contentPadding
+                onOpenService = { id -> nav.navigate("service/$id") },
+                onOpenSettings = { nav.navigate("settings") },
+                onStartHelper = onStartHelper,
+                onRetry = { viewModel.refresh() },
+            )
+        }
+        composable("service/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            val id = entry.arguments?.getString("id").orEmpty()
+            val service = services?.firstOrNull { it.id == id }
+            if (service == null) {
+                // The cache was replaced and this service is gone.
+                if (services != null) nav.popBackStack()
+                return@composable
+            }
+            ServiceScreen(
+                service = service,
+                progress = progress[id],
+                lang = lang,
+                strings = strings,
+                padding = padding,
+                onBack = { nav.popBackStack() },
+                onToggleDoc = { key -> viewModel.toggleDoc(id, key) },
+                onClearDocs = { viewModel.clearProgress(id) },
+                onSetApplied = { viewModel.setApplied(id, it) },
+                onOpenUrl = onOpenUrl,
+            )
+        }
+        composable("settings") {
+            SettingsScreen(
+                strings = strings,
+                padding = padding,
+                overlayGranted = overlayGranted,
+                accessibilityGranted = accessibilityGranted,
+                lastFetched = lastFetched,
+                refreshing = refreshing,
+                onBack = { nav.popBackStack() },
+                onToggleLang = { viewModel.toggleLanguage() },
+                onGrantOverlay = onGrantOverlay,
+                onGrantAccessibility = onGrantAccessibility,
+                onRefresh = { viewModel.refresh() },
+                onClearProgress = { viewModel.clearAllProgress() },
             )
         }
     }

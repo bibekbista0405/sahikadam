@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Only browsers deliver events. The service reads the screen only when the
+     person taps "Check this page" in the floating helper. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/accessibility_service_description"
-    android:accessibilityEventTypes="typeWindowContentChanged|typeWindowStateChanged"
+    android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault|flagReportViewIds|flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"
-    android:canRequestEnhancedWebAccessibility="true"
     android:canPerformGestures="false"
-    android:notificationTimeout="300"
-    android:packageNames="" />
+    android:notificationTimeout="500"
+    android:packageNames="com.android.chrome,com.chrome.beta,com.chrome.dev,org.mozilla.firefox,org.mozilla.firefox_beta,com.microsoft.emmx,com.brave.browser,com.opera.browser,com.opera.mini.native,com.sec.android.app.sbrowser,com.vivaldi.browser,com.duckduckgo.mobile.android,com.kiwibrowser.browser,com.mi.globalbrowser" />

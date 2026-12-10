@@ -1,18 +1,14 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { requireAdmin } from '@/lib/admin'
+import { requireRole } from '@/lib/admin'
 
 export const dynamic = 'force-dynamic'
 
-// GET /api/admin/audit — list audit log entries (newest first)
 export async function GET(req: Request) {
-  const ctx = await requireAdmin()
-  if (!ctx.ok) return NextResponse.json({ error: 'Unauthorized' }, { status: ctx.status || 401 })
-  const url = new URL(req.url)
-  const limit = Math.min(Number(url.searchParams.get('limit') || 100), 500)
-  const entries = await db.auditLog.findMany({
-    orderBy: { createdAt: 'desc' },
-    take: limit,
-  })
+  const ctx = await requireRole('admin')
+  if (!ctx.ok) return ctx.response
+  const raw = Number(new URL(req.url).searchParams.get('limit'))
+  const limit = Number.isInteger(raw) && raw > 0 ? Math.min(raw, 500) : 100
+  const entries = await db.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: limit })
   return NextResponse.json({ entries })
 }

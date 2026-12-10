@@ -12,7 +12,7 @@
 
   <!-- Top bar -->
   <header class="topbar">
-    <div class="brand-mark">स</div>
+    <div class="brand-mark" role="img" aria-label="SahiKadam"></div>
     <div class="brand-text">
       <strong>SahiKadam</strong>
       <small>सहीकदम</small>
@@ -146,9 +146,17 @@
     <span data-t="footer">Made to make government services easier for everyone.</span>
     <div class="spacer"></div>
     <button class="btn-link" id="clearData" data-t="clear">Clear</button>
+    <details class="server-settings">
+      <summary data-t="serverTitle">Server</summary>
+      <label for="apiBaseInput" class="sr-only">Server address</label>
+      <input id="apiBaseInput" type="url" placeholder="https://…" autocomplete="off">
+      <button class="btn-link" id="apiBaseSave" data-t="save">Save</button>
+    </details>
   </footer>
 
 </div>
-<script src="sidepanel.js"></script>
+<script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="sidepanel.js"></script>
 </body>
 </html>

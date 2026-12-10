@@ -6,6 +6,7 @@ import { db } from '@/lib/db'
 
 export interface ResolvedPortal {
   hostname: string
+  matchedHostname?: string
   officialUrl?: string
   verificationStatus: string // verified | needs_verification | rejected
   serviceId?: string | null
@@ -36,33 +37,29 @@ export function classifyDomain(hostname: string): 'gov-np-pattern' | 'other-doma
   return 'other-domain'
 }
 
-// Resolve a hostname against the portal registry.
-// Never assumes .gov.np = verified; the registry is the source of truth.
+// Resolve a hostname against the portal registry, walking up to parent
+// domains so "www.example.gov.np" resolves to a registered "example.gov.np".
+// The registry is the only source of verification; ".gov.np" alone is not.
 export async function resolvePortal(hostname: string): Promise<ResolvedPortal> {
   const h = normalizeHostname(hostname)
   const domainClass = classifyDomain(h)
-  if (!h) {
-    return { hostname: '', domainClass, verificationStatus: 'needs_verification', inRegistry: false }
+  if (!h || h.length > 253) {
+    return { hostname: h, domainClass, verificationStatus: 'needs_verification', inRegistry: false }
   }
-  const portal = await db.governmentPortal.findUnique({
-    where: { hostname: h },
-    select: {
-      hostname: true,
-      officialUrl: true,
-      verificationStatus: true,
-      serviceId: true,
-    },
+  const labels = h.split('.')
+  const candidates: string[] = []
+  for (let i = 0; i <= labels.length - 2; i++) candidates.push(labels.slice(i).join('.'))
+  const portals = await db.governmentPortal.findMany({
+    where: { hostname: { in: candidates } },
+    select: { hostname: true, officialUrl: true, verificationStatus: true, serviceId: true },
   })
+  const portal = candidates.map((c) => portals.find((p) => p.hostname === c)).find(Boolean)
   if (!portal) {
-    return {
-      hostname: h,
-      domainClass,
-      verificationStatus: 'needs_verification',
-      inRegistry: false,
-    }
+    return { hostname: h, domainClass, verificationStatus: 'needs_verification', inRegistry: false }
   }
   return {
-    hostname: portal.hostname,
+    hostname: h,
+    matchedHostname: portal.hostname,
     officialUrl: portal.officialUrl,
     verificationStatus: portal.verificationStatus,
     serviceId: portal.serviceId,

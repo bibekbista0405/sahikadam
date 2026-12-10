@@ -5,79 +5,83 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import np.sahikadam.app.BuildConfig
+import np.sahikadam.app.rules.RuleSetDto
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Query
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 interface SahiKadamApi {
     @GET("api/v1/services")
-    suspend fun services(): ServicesResponse
+    suspend fun services(@Query("expand") expand: String = "kb"): ServicesResponse
+
+    @GET("api/v1/rules")
+    suspend fun rules(): RuleSetDto
 }
 
-/**
- * Repository: tries the network first, falls back to the local Room cache.
- * Always serves the UI from the cache so the screen renders instantly even
- * when offline — the network only refreshes the cache in the background.
- */
+sealed interface RefreshResult {
+    data object Ok : RefreshResult
+    data object NoServerConfigured : RefreshResult
+    data object Offline : RefreshResult
+    data class Failed(val reason: String) : RefreshResult
+}
+
+val AppJson = Json { ignoreUnknownKeys = true; explicitNulls = false }
+
+object Api {
+    val baseUrl: String = BuildConfig.API_BASE_URL
+
+    val client: SahiKadamApi? by lazy {
+        if (baseUrl.isBlank()) return@lazy null
+        Retrofit.Builder()
+            .baseUrl(baseUrl)
+            .client(
+                OkHttpClient.Builder()
+                    .connectTimeout(8, TimeUnit.SECONDS)
+                    .readTimeout(12, TimeUnit.SECONDS)
+                    .build()
+            )
+            .addConverterFactory(AppJson.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(SahiKadamApi::class.java)
+    }
+}
+
+// The UI always reads from the Room cache; the network only replaces it.
 class ServiceRepository(context: Context) {
-
     private val dao = AppDatabase.get(context).serviceDao()
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(8, TimeUnit.SECONDS)
-        .readTimeout(10, TimeUnit.SECONDS)
-        .build()
-
-    // NOTE: change this to your deployed backend when building for production.
-    // For local dev, use http://10.0.2.2:3000 (Android emulator maps host loopback).
-    private val baseUrl = "http://10.0.2.2:3000/"
-
-    private val api: SahiKadamApi = Retrofit.Builder()
-        .baseUrl(baseUrl)
-        .client(client)
-        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-        .build()
-        .create(SahiKadamApi::class.java)
-
-    fun observeAll(): Flow<List<Service>> =
-        dao.observeAll().map { rows ->
-            rows.map { row ->
-                val steps = json.decodeFromString<List<Step>>(row.stepsJson)
-                val docs = json.decodeFromString<List<ServiceDocument>>(row.documentsJson)
-                row.toDomain(steps, docs)
-            }
-        }
-
-    suspend fun refresh(): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            val response = api.services()
-            val now = System.currentTimeMillis()
-            val entities = response.services.map { dto ->
-                dto.toEntity(
-                    stepsJson = json.encodeToString(dto.steps),
-                    documentsJson = json.encodeToString(dto.documents),
-                    now = now
-                )
-            }
-            dao.clear()
-            dao.insertAll(entities)
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Result.failure(e)
+    fun observeAll(): Flow<List<Service>> = dao.observeAll().map { rows ->
+        rows.mapNotNull { row ->
+            runCatching { AppJson.decodeFromString(ServiceDto.serializer(), row.json).toDomain() }.getOrNull()
         }
     }
 
-    suspend fun getById(id: String): Service? = withContext(Dispatchers.IO) {
-        dao.getById(id)?.let { row ->
-            val steps = json.decodeFromString<List<Step>>(row.stepsJson)
-            val docs = json.decodeFromString<List<ServiceDocument>>(row.documentsJson)
-            row.toDomain(steps, docs)
+    fun observeLastFetched(): Flow<Long?> = dao.observeLastFetched()
+
+    suspend fun refresh(): RefreshResult = withContext(Dispatchers.IO) {
+        val api = Api.client ?: return@withContext RefreshResult.NoServerConfigured
+        try {
+            val response = api.services()
+            val now = System.currentTimeMillis()
+            val rows = response.services
+                .filter { it.status == "published" }
+                .map { dto -> ServiceEntity(dto.id, dto.titleEn, AppJson.encodeToString(ServiceDto.serializer(), dto), now) }
+            dao.replaceAll(rows)
+            RefreshResult.Ok
+        } catch (e: IOException) {
+            RefreshResult.Offline
+        } catch (e: HttpException) {
+            RefreshResult.Failed("HTTP ${e.code()}")
+        } catch (e: kotlinx.serialization.SerializationException) {
+            RefreshResult.Failed("Unexpected response format")
         }
     }
 }

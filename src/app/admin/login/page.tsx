@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { Footprints, Loader2, Lock } from 'lucide-react'
+import { Loader2, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -12,7 +13,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 export default function AdminLoginPage() {
   const router = useRouter()
-  const [email, setEmail] = useState('admin@sahikadam.np')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -29,7 +30,11 @@ export default function AdminLoginPage() {
     })
     setLoading(false)
     if (res?.error) {
-      setError('Invalid email or password.')
+      setError(
+        res.error === 'TooManyAttempts'
+          ? 'Too many attempts. Wait 15 minutes, then try again.'
+          : 'Email or password is incorrect.',
+      )
       return
     }
     router.push('/admin')
@@ -40,9 +45,13 @@ export default function AdminLoginPage() {
     <div className="mx-auto flex min-h-[70vh] max-w-md items-center px-4 py-10">
       <Card className="w-full">
         <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-green text-white">
-            <Footprints className="h-6 w-6" aria-hidden="true" />
-          </div>
+          <Image
+            src="/logo-symbol.svg"
+            alt=""
+            width={48}
+            height={48}
+            className="mx-auto h-12 w-12 rounded-xl shadow-sm"
+          />
           <CardTitle className="text-2xl">SahiKadam Admin</CardTitle>
           <p className="text-sm text-brand-muted">Sign in to manage services, portals and rules.</p>
         </CardHeader>
